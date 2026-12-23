@@ -1,10 +1,5 @@
-import 'dart:io';
-import 'dart:ui';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:imlib/core/snow_im_context.dart';
 import 'package:imlib/imlib.dart';
 import 'package:provider/provider.dart';
 import 'package:snowclient/data/model/homeModel.dart';
@@ -27,12 +22,12 @@ class HomePage extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => homeViewModel,
         ),
-        StreamProvider.controller(
-          create: (_) => homeViewModel.getTotalUnReadCountController(),
+        StreamProvider<UnreadCount>.value(
+          value: homeViewModel.getTotalUnReadCountController().stream,
           initialData: UnreadCount(),
         ),
-        StreamProvider.controller(
-          create: (_) => homeViewModel.getConnectStatusController(),
+        StreamProvider<ConnectStatus>.value(
+          value: homeViewModel.getConnectStatusController().stream,
           initialData: ConnectStatus.IDLE,
         )
       ],
@@ -47,7 +42,7 @@ class HomeStatefulPage extends StatefulWidget {
 }
 
 class _HomeStatefulPageState extends State<HomeStatefulPage> with SingleTickerProviderStateMixin {
-  TabController _tabController;
+  late TabController _tabController;
 
   @override
   void initState() {
@@ -60,7 +55,7 @@ class _HomeStatefulPageState extends State<HomeStatefulPage> with SingleTickerPr
   Widget build(BuildContext context) {
     UnreadCount unreadCount = Provider.of<UnreadCount>(context);
     ConnectStatus connectStatus = Provider.of<ConnectStatus>(context);
-    String connectStr = getConnectString(context,connectStatus);
+    String connectStr = getConnectString(context, connectStatus);
 
     return Scaffold(
       appBar: AppBar(
@@ -156,16 +151,16 @@ class _HomeStatefulPageState extends State<HomeStatefulPage> with SingleTickerPr
         Navigator.push(context, MaterialPageRoute(builder: (context) => ContactSelectPage()));
         break;
       case 1:
-        Fluttertoast.showToast(msg: "todo",textColor: Colors.red);
+        Fluttertoast.showToast(msg: "todo", textColor: Colors.red);
         break;
       default:
         break;
     }
   }
 
-  String getConnectString(BuildContext context,ConnectStatus connectStatus){
+  String getConnectString(BuildContext context, ConnectStatus connectStatus) {
     String statusStr = S.of(context).connectIdle;
-    switch(connectStatus){
+    switch (connectStatus) {
       case ConnectStatus.IDLE:
         statusStr = S.of(context).connectIdle;
         break;
@@ -180,9 +175,6 @@ class _HomeStatefulPageState extends State<HomeStatefulPage> with SingleTickerPr
         break;
       case ConnectStatus.DISCONNECTED:
         statusStr = S.of(context).disconnected;
-        break;
-      default :
-        statusStr = S.of(context).connectIdle;
         break;
     }
     return statusStr;

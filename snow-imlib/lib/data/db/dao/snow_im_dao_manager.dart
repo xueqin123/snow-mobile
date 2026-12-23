@@ -8,19 +8,19 @@ import '../snow_im_db_helper.dart';
 
 class SnowIMDaoManager {
   static final SnowIMDaoManager _instance = SnowIMDaoManager();
-  Map<String, SnowIMDao> _daoMaps;
+  late Map<String, SnowIMDao> _daoMaps;
 
   static SnowIMDaoManager getInstance() {
     return _instance;
   }
 
-  Future init(String uid) async {
+  Future<void> init(String uid) async {
     _daoMaps = Map();
     Database database = await SnowIMDBHelper.getInstance().openDB(uid);
     _initDao(database);
   }
 
-  _initDao(Database database) {
+  void _initDao(Database database) {
     _putDao(SnowIMConversationDao(database));
     _putDao(SnowIMMessageDao(database));
     _putDao(SnowIMGroupDao(database));

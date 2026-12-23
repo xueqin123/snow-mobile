@@ -1,43 +1,36 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:simple_image_crop/simple_image_crop.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:snowclient/generated/l10n.dart';
 
 class ImageCropPage extends StatelessWidget {
   static const String ORIGIN_FILE_PATH = "origin_file_path";
-  final imgCropKey = GlobalKey<ImgCropState>();
-  String originFilePath;
 
   @override
   Widget build(BuildContext context) {
-    Map args = ModalRoute.of(context).settings.arguments;
-    originFilePath = args[ImageCropPage.ORIGIN_FILE_PATH];
+    final Map<dynamic, dynamic> args = ModalRoute.of(context)!.settings.arguments as Map<dynamic, dynamic>;
+    String originFilePath = args[ImageCropPage.ORIGIN_FILE_PATH] as String;
     return Scaffold(
       appBar: AppBar(
         title: Text(S.of(context).cropPortrait),
-        actions: [IconButton(icon: Icon(Icons.check), onPressed: () => _startCrop(context))],
+        actions: [IconButton(icon: Icon(Icons.check), onPressed: () => _startCrop(context, originFilePath))],
       ),
-      body: _buildCropImage(),
+      body: Container(color: Colors.black),
     );
   }
 
-  _startCrop(BuildContext context) async {
-    print("_startCrop()");
-    final crop = imgCropKey.currentState;
-    final croppedFile = await crop.cropCompleted(File(originFilePath),pictureQuality: 600);
-    Navigator.pop(context, croppedFile.path);
-  }
-
-  Widget _buildCropImage() {
-    return Container(
-      color: Colors.black,
-      child: ImgCrop(
-        key: imgCropKey,
-        chipRadius: 150, // crop area radius
-        chipShape: 'circle', // crop type "circle" or "rect"
-        image: FileImage(File(originFilePath)), // you selected image file
-      ),
+  Future<void> _startCrop(BuildContext context, String originFilePath) async {
+    final CroppedFile? croppedFile = await ImageCropper().cropImage(
+      sourcePath: originFilePath,
+      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+      uiSettings: [
+        AndroidUiSettings(toolbarTitle: S.current.cropPortrait, cropStyle: CropStyle.circle),
+        IOSUiSettings(title: S.current.cropPortrait, cropStyle: CropStyle.circle),
+      ],
     );
+    if (croppedFile != null) {
+      Navigator.pop(context, croppedFile.path);
+    } else {
+      Navigator.pop(context, null);
+    }
   }
 }

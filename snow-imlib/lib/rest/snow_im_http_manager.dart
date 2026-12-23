@@ -4,21 +4,18 @@ import 'package:imlib/rest/service/snow_im_http_service.dart';
 import 'package:imlib/rest/snow_im_http_helper.dart';
 
 class SnowIMHttpManager {
-  static SnowIMHttpManager _instance;
-  SnowIMHttpHelper _httpHelper;
+  static SnowIMHttpManager? _instance;
+  late SnowIMHttpHelper _httpHelper;
 
   SnowIMHttpManager._();
 
   Map<String, SnowIMHttpService> serviceMap = Map();
 
   static SnowIMHttpManager getInstance() {
-    if (_instance == null) {
-      _instance = SnowIMHttpManager._();
-    }
-    return _instance;
+    return _instance ??= SnowIMHttpManager._();
   }
 
-  init(String token){
+  void init(String token) {
     _httpHelper = SnowIMHttpHelper(token);
     SnowIMHostService hostService = SnowIMHostService(_httpHelper);
     SnowIMGroupService groupService = SnowIMGroupService(_httpHelper);
@@ -26,9 +23,8 @@ class SnowIMHttpManager {
     registerService(groupService);
   }
 
-  registerService(SnowIMHttpService service){
+  void registerService(SnowIMHttpService service) {
     serviceMap[service.runtimeType.toString()] = service;
-
   }
 
   T getService<T>() {

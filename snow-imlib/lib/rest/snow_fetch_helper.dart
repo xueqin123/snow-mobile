@@ -11,25 +11,22 @@ import 'package:imlib/utils/s_log.dart';
 import 'package:imlib/utils/snow_im_utils.dart';
 
 class SnowDataFetchHelper {
-  static SnowDataFetchHelper _instance;
+  static SnowDataFetchHelper? _instance;
   Map<Int64, Completer<List<MessageContent>>> waitAckHisMsgMap = Map();
   Map<Int64, Completer<List<ConversationInfo>>> waitAckHisConvMap = Map();
 
-  SnowIMContext context;
-  SnowIMMessageModel snowMessageModel;
-  SnowIMConversationModel conversationModel;
-  SnowIMGroupModel groupModel;
+  late SnowIMContext context;
+  late SnowIMMessageModel snowMessageModel;
+  late SnowIMConversationModel conversationModel;
+  late SnowIMGroupModel groupModel;
 
   SnowDataFetchHelper._();
 
   static SnowDataFetchHelper getInstance() {
-    if (_instance == null) {
-      _instance = SnowDataFetchHelper._();
-    }
-    return _instance;
+    return _instance ??= SnowDataFetchHelper._();
   }
 
-  init(SnowIMContext context) {
+  void init(SnowIMContext context) {
     this.context = context;
     snowMessageModel = SnowIMModelManager.getInstance().getModel<SnowIMMessageModel>();
     conversationModel = SnowIMModelManager.getInstance().getModel<SnowIMConversationModel>();
@@ -45,13 +42,13 @@ class SnowDataFetchHelper {
     snowMessage.type = SnowMessage_Type.ConversationReq;
     snowMessage.conversationReq = conversationReq;
     context.sendSnowMessage(snowMessage);
-    Completer completer = Completer<List<ConversationInfo>>();
+    Completer<List<ConversationInfo>> completer = Completer<List<ConversationInfo>>();
     waitAckHisConvMap[cid] = completer;
     return completer.future;
   }
 
   Future<List<MessageContent>> _fetchHistoryMessageList(String conversationId, int beginId) {
-    Completer completer = Completer<List<MessageContent>>();
+    Completer<List<MessageContent>> completer = Completer<List<MessageContent>>();
     Int64 cid = SnowIMUtils.generateCid();
     HisMessagesReq hisMessagesReq = HisMessagesReq();
     hisMessagesReq.id = cid;
@@ -65,9 +62,9 @@ class SnowDataFetchHelper {
     return completer.future;
   }
 
-  onConversationListAck(Int64 cid, List<ConversationInfo> conversationList) async {
+  Future<void> onConversationListAck(Int64 cid, List<ConversationInfo> conversationList) async {
     SLog.i("SnowDataFetchHelper onConversationListAck() conversation size: ${conversationList.length}");
-    waitAckHisConvMap[cid].complete(conversationList);
+    waitAckHisConvMap[cid]!.complete(conversationList);
     waitAckHisConvMap.remove(cid);
     await _fetchAllGroup(conversationList);
     await _fetchAllMessage(conversationList);
@@ -75,13 +72,13 @@ class SnowDataFetchHelper {
     SLog.i("SnowDataFetchHelper onConversationListAck() rest length: ${waitAckHisConvMap.length}");
   }
 
-  _fetchAllMessage(List<ConversationInfo> conversationList) async {
+  Future<void> _fetchAllMessage(List<ConversationInfo> conversationList) async {
     for (ConversationInfo conversationInfo in conversationList) {
       await _fetchHistoryMessageList(conversationInfo.conversationId, 0);
     }
   }
 
-  _fetchAllGroup(List<ConversationInfo> conversationList) async {
+  Future<void> _fetchAllGroup(List<ConversationInfo> conversationList) async {
     for (ConversationInfo conversationInfo in conversationList) {
       if (conversationInfo.type == ConversationType.GROUP) {
         await groupModel.syncGroupByGroupId(conversationInfo.groupId);
@@ -89,9 +86,9 @@ class SnowDataFetchHelper {
     }
   }
 
-  onHistoryMessageAck(Int64 cid, String conversationId, List<MessageContent> messageContentList, int unReadCount) {
+  void onHistoryMessageAck(Int64 cid, String conversationId, List<MessageContent> messageContentList, int unReadCount) {
     SLog.i("SnowDataFetchHelper messageContentList:${messageContentList.length} ");
-    waitAckHisMsgMap[cid].complete(messageContentList);
+    waitAckHisMsgMap[cid]!.complete(messageContentList);
     waitAckHisMsgMap.remove(cid);
     snowMessageModel.saveSnowMessageList(conversationId, messageContentList, unReadCount);
     SLog.i("SnowDataFetchHelper onHistoryMessageAck() reset length: ${waitAckHisMsgMap.length}");

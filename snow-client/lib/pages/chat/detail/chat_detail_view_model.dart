@@ -7,7 +7,7 @@ import 'package:snowclient/data/model/contact_model.dart';
 import 'package:snowclient/data/model/model_manager.dart';
 
 class ChatDetailViewModel with ChangeNotifier {
-  ContactModel contactModel;
+  late ContactModel contactModel;
   String targetId;
   ConversationType conversationType;
 
@@ -18,18 +18,19 @@ class ChatDetailViewModel with ChangeNotifier {
   Future<String> getChatName() async {
     SLog.i("MessageViewModel getChatName() conversationType = $conversationType");
     if (conversationType == ConversationType.SINGLE) {
-      UserEntity userEntity = await contactModel.getUserById(targetId);
-      return userEntity.name;
+      UserEntity? userEntity = await contactModel.getUserById(targetId);
+      return userEntity?.name ?? '';
     } else if (conversationType == ConversationType.GROUP) {
-      GroupEntity groupEntity = await SnowIMLib.getGroupDetailByConversationId(targetId);
+      GroupEntity? groupEntity = await SnowIMLib.getGroupDetailByConversationId(targetId);
       SLog.i("getChatName groupEntity:$groupEntity");
-      return groupEntity.detail.name;
+      return groupEntity?.detail.name ?? '';
     }
+    return '';
   }
 
-
-  Future<bool> dismissGroup(String conversationId) async{
-   GroupEntity groupEntity = await SnowIMLib.getGroupDetailByConversationId(conversationId);
-   return SnowIMLib.dismissGroup(groupEntity.groupId);
+  Future<bool> dismissGroup(String conversationId) async {
+    GroupEntity? groupEntity = await SnowIMLib.getGroupDetailByConversationId(conversationId);
+    if (groupEntity == null) return false;
+    return SnowIMLib.dismissGroup(groupEntity.groupId);
   }
 }

@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:connectivity/connectivity.dart';
-import 'package:flutter/material.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/widgets.dart';
 import 'package:imlib/core/snow_im_context.dart';
 import 'package:imlib/imlib.dart';
 
 class SnowIMConnectManager with WidgetsBindingObserver {
-  String token;
-  SnowIMContext context;
+  late String token;
+  late SnowIMContext context;
 
   SnowIMConnectManager._();
 
@@ -15,36 +15,33 @@ class SnowIMConnectManager with WidgetsBindingObserver {
 
   // ignore: close_sinks
   StreamController<ConnectStatus> _connectStreamController = StreamController();
-  StreamSubscription subscription;
-  static SnowIMConnectManager _instance;
+  StreamSubscription<List<ConnectivityResult>>? subscription;
+  static SnowIMConnectManager? _instance;
 
   static SnowIMConnectManager getInstance() {
-    if (_instance == null) {
-      _instance = SnowIMConnectManager._();
-    }
-    return _instance;
+    return _instance ??= SnowIMConnectManager._();
   }
 
-  init(SnowIMContext context, String token) {
+  void init(SnowIMContext context, String token) {
     this.token = token;
     this.context = context;
     initNetListener();
     WidgetsBinding.instance.addObserver(this);
   }
 
-  connect() async {
+  Future<void> connect() async {
     _onStatusChanged(ConnectStatus.IDLE);
     _onStatusChanged(ConnectStatus.CONNECTING);
     await context.connect(token);
     _onStatusChanged(ConnectStatus.CONNECTED);
   }
 
-  disConnect() async {
+  Future<void> disConnect() async {
     await context.disConnect();
     _onStatusChanged(ConnectStatus.IDLE);
   }
 
-  _onStatusChanged(ConnectStatus connectStatus) {
+  void _onStatusChanged(ConnectStatus connectStatus) {
     SLog.i("SnowIMConnectManager _onStatusChanged() connectStatus :$connectStatus");
     curStatus = connectStatus;
     _connectStreamController.sink.add(connectStatus);
@@ -57,29 +54,29 @@ class SnowIMConnectManager with WidgetsBindingObserver {
     return _connectStreamController;
   }
 
-  onSocketError(Exception exception) {
+  void onSocketError(Exception exception) {
     SLog.i("SnowIMConnectManager onSocketError() exception:$exception");
     _onStatusChanged(ConnectStatus.DISCONNECTED);
   }
 
-  onSocketDone() {
+  void onSocketDone() {
     SLog.i("SnowIMConnectManager onSocketDone()");
     _onStatusChanged(ConnectStatus.DISCONNECTED);
   }
 
-  initNetListener() {
-    subscription = new Connectivity().onConnectivityChanged.listen((ConnectivityResult result) {
+  void initNetListener() {
+    subscription = Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> result) {
       SLog.i("native connect changed ConnectivityResult: $result");
-      if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
+      if (result.contains(ConnectivityResult.mobile) || result.contains(ConnectivityResult.wifi)) {
         _tryReconnect("onConnectivityChanged");
       }
     });
   }
 
-  _tryReconnect(String log) async {
+  Future<void> _tryReconnect(String log) async {
     if (curStatus == ConnectStatus.DISCONNECTED) {
-      var result = await (Connectivity().checkConnectivity());
-      if (result == ConnectivityResult.mobile || result == ConnectivityResult.wifi) {
+      List<ConnectivityResult> result = await (Connectivity().checkConnectivity());
+      if (result.contains(ConnectivityResult.mobile) || result.contains(ConnectivityResult.wifi)) {
         SLog.i("_tryReconnect reason: $log");
         connect();
       }

@@ -6,15 +6,15 @@ import 'package:snowclient/data/model/contact_model.dart';
 import 'package:snowclient/data/model/model_manager.dart';
 
 class ContactSelectViewModel with ChangeNotifier {
-  ContactModel contactModel;
-  List<CheckUserWrapper> data = List();
+  late ContactModel contactModel;
+  List<CheckUserWrapper> data = <CheckUserWrapper>[];
 
   ContactSelectViewModel() {
     contactModel = ModelManager.getInstance().getModel<ContactModel>();
     loadUserList();
   }
 
-  loadUserList() async {
+  Future<void> loadUserList() async {
     List<UserEntity> userList = await contactModel.getAllUserList();
     print("ContactSelectViewModel userList.length:${userList.length}");
     data = userList.map((e) => _buildCheckWrapper(e)).toList();
@@ -25,13 +25,13 @@ class ContactSelectViewModel with ChangeNotifier {
     return CheckUserWrapper(userEntity);
   }
 
-  trigger(int index) {
+  void trigger(int index) {
     data[index].isCheck = !data[index].isCheck;
     notifyListeners();
   }
 
-  Future<GroupEntity> createGroup() async {
-    List<String> memberIds = List();
+  Future<GroupEntity?> createGroup() async {
+    List<String> memberIds = <String>[];
     String name = "";
     data.forEach((element) {
       if (element.isCheck) {
@@ -39,10 +39,10 @@ class ContactSelectViewModel with ChangeNotifier {
         name += ("," + element.userEntity.name);
       }
     });
-    String groupName = name.substring(1, name.length);
     if (memberIds.isEmpty || name.isEmpty || memberIds.length < 3) {
       return null;
     }
+    String groupName = name.substring(1, name.length);
     return SnowIMLib.createGroup(groupName, "fake", memberIds);
   }
 }

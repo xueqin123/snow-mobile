@@ -5,7 +5,7 @@ class BadgeWidget extends StatefulWidget {
   final Widget anchor;
   final int _count;
 
-  BadgeWidget(this._count, {@required this.anchor, Key key}) : super(key: key);
+  BadgeWidget(this._count, {required this.anchor, Key? key}) : super(key: key);
 
   @override
   State<StatefulWidget> createState() => BadgeWidgetState();
@@ -15,7 +15,7 @@ class BadgeWidgetState extends State<BadgeWidget> {
   @override
   Widget build(BuildContext context) {
     return Stack(
-      overflow: Overflow.visible,
+      clipBehavior: Clip.none,
       children: [
         widget.anchor,
         Visibility(

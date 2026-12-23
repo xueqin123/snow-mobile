@@ -7,7 +7,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 class SnowIMGroupDao extends SnowIMGroupMemberDao {
   SnowIMGroupDao(Database database) : super(database);
 
-  Future saveGroupEntity(GroupEntity it) async {
+  Future<void> saveGroupEntity(GroupEntity it) async {
     await database.rawInsert(
         "INSERT OR REPLACE INTO ${SnowIMDBHelper.TABLE_GROUP}"
         " (${SnowIMDBHelper.TABLE_GROUP_COLUMN_GROUP_ID},"
@@ -20,28 +20,28 @@ class SnowIMGroupDao extends SnowIMGroupMemberDao {
         [it.groupId, it.detail.name, it.detail.portrait, it.conversationId, 0, it.time]);
   }
 
-  Future<GroupEntity> getGroupEntityByGroupId(String groupId) async {
+  Future<GroupEntity?> getGroupEntityByGroupId(String groupId) async {
     SLog.i("SnowIMGroupDao getGroupEntityByGroupId groupId:$groupId");
     List<Map<String, dynamic>> map = await database.rawQuery("SELECT * FROM ${SnowIMDBHelper.TABLE_GROUP} WHERE ${SnowIMDBHelper.TABLE_GROUP_COLUMN_GROUP_ID} = ?", [groupId]);
-    if (map == null || map.isEmpty) return null;
+    if (map.isEmpty) return null;
     return _convertGroup(map.first);
   }
 
-  Future<GroupEntity> getGroupDetailByConversationId(String conversationId) async {
+  Future<GroupEntity?> getGroupDetailByConversationId(String conversationId) async {
     List<Map<String, dynamic>> map = await database.rawQuery("SELECT * FROM ${SnowIMDBHelper.TABLE_GROUP} WHERE ${SnowIMDBHelper.TABLE_GROUP_COLUMN_CONVERSATION_ID} = ?", [conversationId]);
-    if (map == null || map.isEmpty) return null;
+    if (map.isEmpty) return null;
     return _convertGroup(map.first);
   }
 
   GroupEntity _convertGroup(Map<String, dynamic> map) {
     GroupEntity groupEntity = GroupEntity();
-    groupEntity.groupId = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_GROUP_ID];
-    groupEntity.conversationId = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_CONVERSATION_ID];
-    groupEntity.time = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_UPDATE_DATA];
+    groupEntity.groupId = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_GROUP_ID] ?? '';
+    groupEntity.conversationId = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_CONVERSATION_ID] ?? '';
+    groupEntity.time = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_UPDATE_DATA] ?? '';
     GroupDetail detail = GroupDetail();
-    detail.groupId = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_GROUP_ID];
-    detail.name = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_NAME];
-    detail.portrait = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_PORTRAIT];
+    detail.groupId = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_GROUP_ID] ?? '';
+    detail.name = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_NAME] ?? '';
+    detail.portrait = map[SnowIMDBHelper.TABLE_GROUP_COLUMN_PORTRAIT] ?? '';
     groupEntity.detail = detail;
     return groupEntity;
   }

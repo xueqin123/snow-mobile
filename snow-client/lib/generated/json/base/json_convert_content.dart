@@ -16,68 +16,96 @@ import 'package:snowclient/generated/json/req_login_entity_helper.dart';
 import 'package:snowclient/data/entity/req_user_entity.dart';
 import 'package:snowclient/generated/json/req_user_entity_helper.dart';
 
-class JsonConvert<T> {
-	T fromJson(Map<String, dynamic> json) {
-		return _getFromJson<T>(runtimeType, this, json);
-	}
+mixin class JsonConvert<T> {
+  T fromJson(Map<String, dynamic> json) {
+    return _getFromJson<T>(runtimeType, this, json);
+  }
 
   Map<String, dynamic> toJson() {
-		return _getToJson<T>(runtimeType, this);
+    return _getToJson<T>(runtimeType, this);
   }
 
-  static _getFromJson<T>(Type type, data, json) {
-    switch (type) {			case RspLoginEntity:
-			return rspLoginEntityFromJson(data as RspLoginEntity, json) as T;			case ReqRegisterEntity:
-			return reqRegisterEntityFromJson(data as ReqRegisterEntity, json) as T;			case RspCredentialEntity:
-			return rspCredentialEntityFromJson(data as RspCredentialEntity, json) as T;			case UserEntity:
-			return userEntityFromJson(data as UserEntity, json) as T;			case ReqLoginEntity:
-			return reqLoginEntityFromJson(data as ReqLoginEntity, json) as T;			case ReqUserEntity:
-			return reqUserEntityFromJson(data as ReqUserEntity, json) as T;    }
+  static dynamic _getFromJson<T>(Type type, dynamic data, dynamic json) {
+    switch (type) {
+      case RspLoginEntity:
+        return rspLoginEntityFromJson(data as RspLoginEntity, json as Map<String, dynamic>) as T;
+      case ReqRegisterEntity:
+        return reqRegisterEntityFromJson(data as ReqRegisterEntity, json as Map<String, dynamic>) as T;
+      case RspCredentialEntity:
+        return rspCredentialEntityFromJson(data as RspCredentialEntity, json as Map<String, dynamic>) as T;
+      case UserEntity:
+        return userEntityFromJson(data as UserEntity, json as Map<String, dynamic>) as T;
+      case ReqLoginEntity:
+        return reqLoginEntityFromJson(data as ReqLoginEntity, json as Map<String, dynamic>) as T;
+      case ReqUserEntity:
+        return reqUserEntityFromJson(data as ReqUserEntity, json as Map<String, dynamic>) as T;
+    }
     return data as T;
   }
 
-  static _getToJson<T>(Type type, data) {
-		switch (type) {			case RspLoginEntity:
-			return rspLoginEntityToJson(data as RspLoginEntity);			case ReqRegisterEntity:
-			return reqRegisterEntityToJson(data as ReqRegisterEntity);			case RspCredentialEntity:
-			return rspCredentialEntityToJson(data as RspCredentialEntity);			case UserEntity:
-			return userEntityToJson(data as UserEntity);			case ReqLoginEntity:
-			return reqLoginEntityToJson(data as ReqLoginEntity);			case ReqUserEntity:
-			return reqUserEntityToJson(data as ReqUserEntity);    }
+  static dynamic _getToJson<T>(Type type, dynamic data) {
+    switch (type) {
+      case RspLoginEntity:
+        return rspLoginEntityToJson(data as RspLoginEntity);
+      case ReqRegisterEntity:
+        return reqRegisterEntityToJson(data as ReqRegisterEntity);
+      case RspCredentialEntity:
+        return rspCredentialEntityToJson(data as RspCredentialEntity);
+      case UserEntity:
+        return userEntityToJson(data as UserEntity);
+      case ReqLoginEntity:
+        return reqLoginEntityToJson(data as ReqLoginEntity);
+      case ReqUserEntity:
+        return reqUserEntityToJson(data as ReqUserEntity);
+    }
     return data as T;
   }
+
   //Go back to a single instance by type
-  static _fromJsonSingle(String type, json) {
-    switch (type) {			case 'RspLoginEntity':
-			return RspLoginEntity().fromJson(json);			case 'ReqRegisterEntity':
-			return ReqRegisterEntity().fromJson(json);			case 'RspCredentialEntity':
-			return RspCredentialEntity().fromJson(json);			case 'UserEntity':
-			return UserEntity().fromJson(json);			case 'ReqLoginEntity':
-			return ReqLoginEntity().fromJson(json);			case 'ReqUserEntity':
-			return ReqUserEntity().fromJson(json);    }
+  static dynamic _fromJsonSingle(String type, dynamic json) {
+    switch (type) {
+      case 'RspLoginEntity':
+        return RspLoginEntity().fromJson(json as Map<String, dynamic>);
+      case 'ReqRegisterEntity':
+        return ReqRegisterEntity().fromJson(json as Map<String, dynamic>);
+      case 'RspCredentialEntity':
+        return RspCredentialEntity().fromJson(json as Map<String, dynamic>);
+      case 'UserEntity':
+        return UserEntity().fromJson(json as Map<String, dynamic>);
+      case 'ReqLoginEntity':
+        return ReqLoginEntity().fromJson(json as Map<String, dynamic>);
+      case 'ReqUserEntity':
+        return ReqUserEntity().fromJson(json as Map<String, dynamic>);
+    }
     return null;
   }
 
   //empty list is returned by type
-  static _getListFromType(String type) {
-    switch (type) {			case 'RspLoginEntity':
-			return List<RspLoginEntity>();			case 'ReqRegisterEntity':
-			return List<ReqRegisterEntity>();			case 'RspCredentialEntity':
-			return List<RspCredentialEntity>();			case 'UserEntity':
-			return List<UserEntity>();			case 'ReqLoginEntity':
-			return List<ReqLoginEntity>();			case 'ReqUserEntity':
-			return List<ReqUserEntity>();    }
+  static dynamic _getListFromType(String type) {
+    switch (type) {
+      case 'RspLoginEntity':
+        return <RspLoginEntity>[];
+      case 'ReqRegisterEntity':
+        return <ReqRegisterEntity>[];
+      case 'RspCredentialEntity':
+        return <RspCredentialEntity>[];
+      case 'UserEntity':
+        return <UserEntity>[];
+      case 'ReqLoginEntity':
+        return <ReqLoginEntity>[];
+      case 'ReqUserEntity':
+        return <ReqUserEntity>[];
+    }
     return null;
   }
 
-  static M fromJsonAsT<M>(json) {
+  static M fromJsonAsT<M>(dynamic json) {
     String type = M.toString();
     if (json is List && type.contains("List<")) {
       String itemType = type.substring(5, type.length - 1);
-      List tempList = _getListFromType(itemType);
+      List<dynamic> tempList = _getListFromType(itemType);
       json.forEach((itemJson) {
-        tempList
-            .add(_fromJsonSingle(type.substring(5, type.length - 1), itemJson));
+        tempList.add(_fromJsonSingle(type.substring(5, type.length - 1), itemJson));
       });
       return tempList as M;
     } else {

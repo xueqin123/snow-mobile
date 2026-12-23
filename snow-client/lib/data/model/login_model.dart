@@ -21,8 +21,8 @@ import 'model_manager.dart';
 
 class LoginModel extends BaseModel {
   //账号密码登录
-  Future<LoginUserInfo> loginByPassWord(String userName, String password) async {
-    RspLoginEntity rspLoginEntity = await HttpManager.getInstance().getService<LoginService>().login(userName, password);
+  Future<LoginUserInfo?> loginByPassWord(String userName, String password) async {
+    RspLoginEntity? rspLoginEntity = await HttpManager.getInstance().getService<LoginService>().login(userName, password);
     SLog.i("loginByPassWord  rspLoginEntity:$rspLoginEntity");
     if (rspLoginEntity == null) {
       return null;
@@ -30,7 +30,7 @@ class LoginModel extends BaseModel {
     String currentUid = rspLoginEntity.uid;
     String token = rspLoginEntity.token;
     SharedPreferences preferences = await SharedPreferences.getInstance();
-    if (token != null && token.isNotEmpty && currentUid != null && currentUid.isNotEmpty) {
+    if (token.isNotEmpty && currentUid.isNotEmpty) {
       preferences.setString(Constants.PREFERENCE_TOKEN, token);
       preferences.setString(Constants.PREFERENCE_LOGIN_UID, currentUid);
       preferences.setString(Constants.PREFERENCE_LOGIN_TIME, CommonUtils.currentTime().toString());
@@ -42,14 +42,14 @@ class LoginModel extends BaseModel {
   }
 
   //缓存登录相关逻辑
-  Future<LoginUserInfo> loginByCache() async {
+  Future<LoginUserInfo?> loginByCache() async {
     SLog.i("SplashPage loginByCache");
     await HttpManager.getInstance().init();
     SharedPreferences preferences = await SharedPreferences.getInstance();
-    String token = preferences.get(Constants.PREFERENCE_TOKEN);
-    String currentUid = preferences.get(Constants.PREFERENCE_LOGIN_UID);
-    String lastLoginTime = preferences.get(Constants.PREFERENCE_LOGIN_TIME);
-    if (token == null || lastLoginTime == null || CommonUtils.currentTime() - int.parse(lastLoginTime) > Constants.TOKEN_VALID_TIME) {
+    String? token = preferences.getString(Constants.PREFERENCE_TOKEN);
+    String? currentUid = preferences.getString(Constants.PREFERENCE_LOGIN_UID);
+    String? lastLoginTime = preferences.getString(Constants.PREFERENCE_LOGIN_TIME);
+    if (token == null || lastLoginTime == null || currentUid == null || CommonUtils.currentTime() - int.parse(lastLoginTime) > Constants.TOKEN_VALID_TIME) {
       return null;
     } else {
       await _initApp(currentUid, token);
@@ -57,7 +57,7 @@ class LoginModel extends BaseModel {
     }
   }
 
-  Future _initApp(String uid, String token) async {
+  Future<void> _initApp(String uid, String token) async {
     SLog.i("_initApp start uid:$uid token:$token");
     await SnowIMLib.init(uid, token);
     await _initMessages();
@@ -71,7 +71,7 @@ class LoginModel extends BaseModel {
     SLog.i("_initApp end");
   }
 
-  _initMessages() async {
+  Future<void> _initMessages() async {
     //textMessage
     SnowIMLib.registerMessage(TextMessage, buildEmptyTextMessage);
     MessageWidgetManager.getInstance().registerMessageWidgetProvider(TextMessage, buildTextMessageWidget);

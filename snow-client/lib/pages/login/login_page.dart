@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:imlib/imlib.dart';
@@ -8,7 +7,6 @@ import 'package:snowclient/pages/home/home_page.dart';
 import 'package:snowclient/pages/login/login_view_model.dart';
 import 'package:snowclient/pages/login/register/register_page.dart';
 import 'package:snowclient/pages/login/register/register_view_model.dart';
-import 'package:snowclient/uitls/const_router.dart';
 
 class LoginPage extends StatelessWidget {
   @override
@@ -28,7 +26,7 @@ class LoginPage extends StatelessWidget {
   }
 
   void _toHomePage(BuildContext context) {
-    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => new HomePage()), (route) => route == null);
+    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => HomePage()), (route) => false);
   }
 }
 
@@ -41,7 +39,7 @@ class LoginStatefulPage extends StatefulWidget {
 
 class LoginState extends State<LoginStatefulPage> with WidgetsBindingObserver {
   FocusNode _passwordFocusNode = FocusNode();
-  LoginViewModel _loginViewModel;
+  late LoginViewModel _loginViewModel;
 
   @override
   void initState() {
@@ -94,9 +92,7 @@ class LoginState extends State<LoginStatefulPage> with WidgetsBindingObserver {
                   keyboardType: TextInputType.number,
                   controller: _loginViewModel.phoneController,
                   decoration: InputDecoration(icon: Icon(Icons.person), labelText: S.of(context).loginPhoneNumber, border: OutlineInputBorder()),
-                  style: TextStyle(
-                    fontSize: 20,
-                  ),
+                  style: TextStyle(fontSize: 20),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -111,9 +107,7 @@ class LoginState extends State<LoginStatefulPage> with WidgetsBindingObserver {
                       icon: Icon(Icons.lock),
                       labelText: S.of(context).loginPassword,
                     ),
-                    style: TextStyle(
-                      fontSize: 20,
-                    )),
+                    style: TextStyle(fontSize: 20)),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10.0),
                 ),
@@ -144,7 +138,8 @@ class LoginState extends State<LoginStatefulPage> with WidgetsBindingObserver {
           child: Center(
             child: SizedBox(
               width: 160,
-              child: RaisedButton(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.lightBlueAccent),
                 onPressed: () {
                   _passwordFocusNode.unfocus();
                   _loginViewModel.loginByPassWord();
@@ -153,7 +148,6 @@ class LoginState extends State<LoginStatefulPage> with WidgetsBindingObserver {
                   S.of(context).loginButton,
                   style: TextStyle(fontSize: 20),
                 ),
-                color: Colors.lightBlueAccent,
               ),
             ),
           ),
@@ -164,7 +158,7 @@ class LoginState extends State<LoginStatefulPage> with WidgetsBindingObserver {
             child: CircularProgressIndicator(
               strokeWidth: 4.0,
               backgroundColor: Colors.blue,
-              valueColor: new AlwaysStoppedAnimation<Color>(Colors.red),
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
             ),
           ),
         ),
@@ -176,8 +170,8 @@ class LoginState extends State<LoginStatefulPage> with WidgetsBindingObserver {
     );
   }
 
-  _toRegisterPage() async {
-    AccountInfo result = await Navigator.push(context, MaterialPageRoute<AccountInfo>(builder: (context) => new RegisterPage()));
+  Future<void> _toRegisterPage() async {
+    AccountInfo? result = await Navigator.push(context, MaterialPageRoute<AccountInfo>(builder: (context) => RegisterPage()));
     if (result != null) {
       _loginViewModel.setLoginData(result.phoneNumber, result.password);
       _loginViewModel.loginByPassWord();

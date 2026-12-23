@@ -11,16 +11,16 @@ import 'package:snowclient/rest/http_manager.dart';
 import 'package:snowclient/rest/service/upload_service.dart';
 import 'package:snowclient/upload/media_compress_utils.dart';
 
-typedef SendProgressBlock = Function(int cur, int total, CustomMessage sendingMsg);
+typedef SendProgressBlock = void Function(int cur, int total, CustomMessage sendingMsg);
 
 class SnowImClient {
-  static sendTextMessage(String targetId, String text, ConversationType conversationType, SendBlock b) {
+  static void sendTextMessage(String targetId, String text, ConversationType conversationType, SendBlock b) {
     TextMessage textMessage = TextMessage(text: text);
     SnowIMLib.sendMessage(targetId, conversationType, textMessage, block: b);
   }
 
-  static sendImageMessage(String targetId, ConversationType conversationType, String localPath, bool isOriginal, SendBlock b, SendProgressBlock processBlock) async {
-    if (localPath == null || localPath.isEmpty) {
+  static void sendImageMessage(String targetId, ConversationType conversationType, String localPath, bool isOriginal, SendBlock b, SendProgressBlock processBlock) async {
+    if (localPath.isEmpty) {
       SLog.i("SnowImClient localPath isEmpty!");
       return;
     }
@@ -35,10 +35,10 @@ class SnowImClient {
     imageMessage.width = thumbInfo.width;
     imageMessage.height = thumbInfo.height;
     SnowIMLib.sendMessage(targetId, conversationType, imageMessage, block: b, prepare: (sendingMessage) async {
-      ImageMessage imageMessage = sendingMessage;
-      ImageCompressedInfo upLoadInfo = await MediaCompressUtils.compressImageByTargetWidth(imageMessage.localPath, 480);
+      ImageMessage imageMessage = sendingMessage as ImageMessage;
+      ImageCompressedInfo upLoadInfo = await MediaCompressUtils.compressImageByTargetWidth(imageMessage.localPath ?? '', 480);
       UploadService uploadService = HttpManager.getInstance().getService<UploadService>();
-      String remoteUrl = await uploadService.upLoadImage(upLoadInfo.path, progress: (cur, total) {
+      String? remoteUrl = await uploadService.upLoadImage(upLoadInfo.path, progress: (cur, total) {
         processBlock(cur, total, sendingMessage);
       });
       imageMessage.remoteUrl = remoteUrl;

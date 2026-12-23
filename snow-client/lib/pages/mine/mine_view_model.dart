@@ -6,7 +6,7 @@ import 'package:snowclient/data/model/contact_model.dart';
 import 'package:snowclient/data/model/model_manager.dart';
 
 class MineViewModel with ChangeNotifier {
-  ContactModel contactModel;
+  late ContactModel contactModel;
 
   MineViewModel() {
     contactModel = ModelManager.getInstance().getModel<ContactModel>();
@@ -17,7 +17,7 @@ class MineViewModel with ChangeNotifier {
     return contactModel.getUserController(userEntity.uid);
   }
 
-  Future<String> updatePortrait(String path) async {
+  Future<String?> updatePortrait(String path) async {
     UserEntity userEntity = contactModel.getCurrentUser();
     return contactModel.upDataUserPortrait(userEntity.uid, path);
   }

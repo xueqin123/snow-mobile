@@ -7,9 +7,8 @@ class PortraitWidget extends StatelessWidget {
 
   PortraitWidget(this._portraitUrl, this._width);
 
-
   Widget buildNetImage() {
-    if (_portraitUrl == null || _portraitUrl.isEmpty) {
+    if (_portraitUrl.isEmpty) {
       return Container(
         width: _width,
         height: _width,

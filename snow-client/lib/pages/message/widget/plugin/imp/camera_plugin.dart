@@ -8,8 +8,8 @@ import 'package:snowclient/pages/message/widget/plugin/plugin.dart';
 
 import '../../../message_view_model.dart';
 
-class CameraPlugin extends Plugin{
-  ImagePicker imagePicker;
+class CameraPlugin extends Plugin {
+  late ImagePicker imagePicker;
 
   @override
   Widget getIcon() {
@@ -27,17 +27,16 @@ class CameraPlugin extends Plugin{
   }
 
   @override
-  onClick(BuildContext context,String conversationId, ConversationType conversationType) async{
+  onClick(BuildContext context, String conversationId, ConversationType conversationType) async {
     MessageViewModel viewModel = Provider.of<MessageViewModel>(context);
-    PickedFile pickedFile = await imagePicker.getImage(source: ImageSource.camera);
-    SLog.i("camera file: $pickedFile path:${pickedFile.path}");
-    String localPath = pickedFile.path;
-    if (localPath != null && localPath.isNotEmpty) {
-      viewModel.sendImageMessage(localPath);
+    XFile? pickedFile = await imagePicker.pickImage(source: ImageSource.camera);
+    SLog.i("camera file: $pickedFile");
+    if (pickedFile != null && pickedFile.path.isNotEmpty) {
+      viewModel.sendImageMessage(pickedFile.path);
     }
   }
 
-  CameraPlugin(){
+  CameraPlugin() {
     imagePicker = ImagePicker();
   }
 }

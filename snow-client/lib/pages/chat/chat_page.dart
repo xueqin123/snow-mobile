@@ -1,8 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:imlib/imlib.dart';
-import 'package:imlib/proto/message.pb.dart';
 import 'package:provider/provider.dart';
 import 'package:snowclient/pages/message/message_page.dart';
 import 'package:snowclient/uitls/common_utils.dart';
@@ -19,9 +16,9 @@ class ChatPage extends StatelessWidget {
     ChatViewModel _chatViewModel = ChatViewModel();
     return MultiProvider(
       providers: [
-        StreamProvider<List<ChatItemEntity>>.controller(
-          create: (_) => _chatViewModel.getChatListController(),
-          initialData: [],
+        StreamProvider<List<ChatItemEntity>>.value(
+          value: _chatViewModel.getChatListController().stream,
+          initialData: <ChatItemEntity>[],
         )
       ],
       child: ChatStatefulPage(),
@@ -37,7 +34,7 @@ class ChatStatefulPage extends StatefulWidget {
 }
 
 class ChatState extends State<ChatStatefulPage> {
-  List<ChatItemEntity> data;
+  List<ChatItemEntity> data = <ChatItemEntity>[];
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +59,7 @@ class ChatState extends State<ChatStatefulPage> {
               width: 60,
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: BadgeWidget(data[index].unReadCount, anchor: PortraitWidget(data[index].portrait,40)),
+                child: BadgeWidget(data[index].unReadCount, anchor: PortraitWidget(data[index].portrait, 40)),
               ),
             ),
             Expanded(
@@ -106,7 +103,7 @@ class ChatState extends State<ChatStatefulPage> {
     );
   }
 
-  _buildContent(ChatItemEntity chatItemEntity) {
+  Widget _buildContent(ChatItemEntity chatItemEntity) {
     return Text("${chatItemEntity.lastName}: ${chatItemEntity.lastContent}");
   }
 

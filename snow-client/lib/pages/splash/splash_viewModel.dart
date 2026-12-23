@@ -6,15 +6,16 @@ import 'package:snowclient/data/model/model_manager.dart';
 import 'package:snowclient/pages/login/login_view_model.dart';
 
 class SplashViewModel {
-  StreamController<LoginStatus> _cacheLoginController;
+  late StreamController<LoginStatus> _cacheLoginController;
+
   Stream<LoginStatus> getLoginUserInfoStream() {
     _cacheLoginController = StreamController<LoginStatus>();
     return _cacheLoginController.stream;
   }
 
-  Future loginByCache() async {
+  Future<void> loginByCache() async {
     LoginModel loginModel = ModelManager.getInstance().getModel<LoginModel>();
-    LoginUserInfo userInfo = await loginModel.loginByCache();
+    LoginUserInfo? userInfo = await loginModel.loginByCache();
     if (userInfo == null) {
       _cacheLoginController.sink.add(LoginStatus.LOGIN_FAILED);
     } else {

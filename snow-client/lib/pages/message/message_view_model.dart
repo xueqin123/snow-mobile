@@ -13,13 +13,13 @@ import 'package:snowclient/data/model/model_manager.dart';
 class MessageViewModel with ChangeNotifier {
   TextEditingController _sendTextController = TextEditingController();
 
-  get sendTextController => _sendTextController;
-  List<CustomMessage> data;
+  TextEditingController get sendTextController => _sendTextController;
+  List<CustomMessage> data = <CustomMessage>[];
   String targetId;
   ConversationType chatType;
   String chatName = "";
-  ContactModel contactModel;
-  MessageModel messageModel;
+  late ContactModel contactModel;
+  late MessageModel messageModel;
   Map<int, ProgressViewModel> progressmap = Map();
 
   MessageViewModel(this.targetId, this.chatType) {
@@ -34,47 +34,44 @@ class MessageViewModel with ChangeNotifier {
   Future<String> getChatName() async {
     SLog.i("MessageViewModel getChatName() chatType = $chatType");
     if (chatType == ConversationType.SINGLE) {
-      UserEntity userEntity = await contactModel.getUserById(targetId);
-      return userEntity.name;
+      UserEntity? userEntity = await contactModel.getUserById(targetId);
+      return userEntity?.name ?? '';
     } else if (chatType == ConversationType.GROUP) {
-      GroupEntity groupEntity = await SnowIMLib.getGroupDetailByConversationId(targetId);
+      GroupEntity? groupEntity = await SnowIMLib.getGroupDetailByConversationId(targetId);
       SLog.i("getChatName groupEntity:$groupEntity");
-      return groupEntity.detail.name;
+      return groupEntity?.detail.name ?? '';
     }
+    return '';
   }
 
   StreamController<List<MessageWrapper>> getMessageController(String targetId, ConversationType conversationType) {
     return messageModel.getMessageController(targetId, conversationType);
   }
 
-  sendTextMessage() {
+  void sendTextMessage() {
     String text = _sendTextController.text;
-    if (text == null || text.isEmpty) {
+    if (text.isEmpty) {
       return;
     }
     messageModel.sendTextMessage(targetId, text, chatType);
     _sendTextController.clear();
   }
 
-  sendImageMessage(String localPath) {
+  void sendImageMessage(String localPath) {
     messageModel.sendImageMessage(targetId, localPath, chatType, _messageProgressBlock);
   }
 
   ProgressViewModel getProgressViewModel(int cid) {
     SLog.i("getProgressViewModel cid:$cid");
-    if (cid == null) {
-      return ProgressViewModel();
-    }
     progressmap[cid] = ProgressViewModel();
-    return progressmap[cid];
+    return progressmap[cid]!;
   }
 
-  _messageProgressBlock(int cur, int total, CustomMessage customMessage) {
-//    SLog.i("_messageProgressBlock cid:${customMessage.cid} cur:$cur total:$total ");
+  void _messageProgressBlock(int cur, int total, CustomMessage customMessage) {
     double progress = (cur / total) * 100;
     int cid = customMessage.cid;
     if (progressmap.containsKey(cid)) {
-      progressmap[cid].updateProgress(ProgressInfo(cid, progress.toInt()));
+      progressmap[cid]!.updateProgress(ProgressInfo(cid, progress.toInt()));
     }
   }
 }
@@ -82,7 +79,7 @@ class MessageViewModel with ChangeNotifier {
 class ProgressViewModel with ChangeNotifier {
   ProgressInfo progressInfo = ProgressInfo(0, 0);
 
-  updateProgress(ProgressInfo cur) {
+  void updateProgress(ProgressInfo cur) {
     SLog.i("ProgressViewModel updateProgress cur:${cur.progress}");
     progressInfo = cur;
     notifyListeners();

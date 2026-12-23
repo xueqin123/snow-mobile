@@ -1,24 +1,21 @@
 import '../imlib.dart';
 
 class MessageManager {
-  static MessageManager _instance;
+  static MessageManager? _instance;
 
   MessageManager._();
 
   static MessageManager getInstance() {
-    if (_instance == null) {
-      _instance = MessageManager._();
-    }
-    return _instance;
+    return _instance ??= MessageManager._();
   }
 
-  Map<String, MessageProvider> _messageMap = Map();
+  Map<String, MessageProvider> _messageMap = <String, MessageProvider>{};
 
-  registerMessageProvider(Type messageType, MessageProvider messageProvider) {
+  void registerMessageProvider(Type messageType, MessageProvider messageProvider) {
     _messageMap[messageType.toString()] = messageProvider;
   }
 
-  getMessageProvider(String type) {
+  MessageProvider? getMessageProvider(String type) {
     return _messageMap[type];
   }
 }

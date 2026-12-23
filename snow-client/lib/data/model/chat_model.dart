@@ -12,38 +12,38 @@ import 'package:snowclient/pages/chat/chat_item_entity.dart';
 import 'package:snowclient/pages/message/message_widet_manager.dart';
 
 class ChatModel extends BaseModel {
-  UserDao userDao;
-  List<ChatItemEntity> data = List<ChatItemEntity>();
+  late UserDao userDao;
+  List<ChatItemEntity> data = <ChatItemEntity>[];
 
   ChatModel() {
     userDao = DaoManager.getInstance().getDao<UserDao>();
     SnowIMLib.getConversationStream().listen((event) async {
       List<ChatItemEntity> itemList = await _convertChatItemEntity(event);
       data = itemList;
-      if (chatListController != null && !chatListController.isClosed) {
-        chatListController.sink.add(data);
+      if (chatListController != null && !chatListController!.isClosed) {
+        chatListController!.sink.add(data);
       }
     });
   }
 
-  StreamController<List<ChatItemEntity>> chatListController;
+  StreamController<List<ChatItemEntity>>? chatListController;
 
-  getChatController() {
+  StreamController<List<ChatItemEntity>> getChatController() {
     SLog.i("getChatController()");
     chatListController = StreamController<List<ChatItemEntity>>();
-    chatListController.add(data);
-    return chatListController;
+    chatListController!.add(data);
+    return chatListController!;
   }
 
   Future<List<ChatItemEntity>> _convertChatItemEntity(List<Conversation> list) async {
-    List<ChatItemEntity> result = List();
+    List<ChatItemEntity> result = <ChatItemEntity>[];
     for (Conversation conversation in list) {
       ChatItemEntity chatItemEntity = ChatItemEntity();
       chatItemEntity.conversationId = conversation.conversationId;
       chatItemEntity.chatType = conversation.type;
       SLog.i("lastContent:${conversation.lastContent} latType:${conversation.lastType}");
-      if (conversation.lastType != null && conversation.lastType.isNotEmpty) {
-        ConversationContentProvider provider = MessageWidgetManager.getInstance().getConversationContentProvider(conversation.lastType);
+      if (conversation.lastType.isNotEmpty) {
+        ConversationContentProvider? provider = MessageWidgetManager.getInstance().getConversationContentProvider(conversation.lastType);
         if (provider != null) {
           chatItemEntity.lastContent = provider(conversation.lastContent);
         } else {
@@ -58,18 +58,18 @@ class ChatModel extends BaseModel {
       if (conversation.type == ConversationType.SINGLE) {
         String uid = conversation.uidList.firstWhere((element) => element != userDao.currentUser.uid);
         chatItemEntity.targetId = uid;
-        UserEntity userEntity = await userDao.getUserById(uid);
-        chatItemEntity.portrait = userEntity.portrait;
-        chatItemEntity.chatName = userEntity.name;
-        UserEntity temp = userDao.currentUser.uid == conversation.lastUid ? userDao.currentUser : userEntity;
+        UserEntity? userEntity = await userDao.getUserById(uid);
+        chatItemEntity.portrait = userEntity?.portrait ?? '';
+        chatItemEntity.chatName = userEntity?.name ?? '';
+        UserEntity temp = userDao.currentUser.uid == conversation.lastUid ? userDao.currentUser : (userEntity ?? userDao.currentUser);
         chatItemEntity.lastName = temp.name;
       } else if (conversation.type == ConversationType.GROUP) {
-        GroupEntity groupEntity = await SnowIMLib.getGroupDetailByConversationId(conversation.conversationId);
-        chatItemEntity.portrait = groupEntity.detail.portrait;
-        chatItemEntity.chatName = groupEntity.detail.name;
+        GroupEntity? groupEntity = await SnowIMLib.getGroupDetailByConversationId(conversation.conversationId);
+        chatItemEntity.portrait = groupEntity?.detail.portrait ?? '';
+        chatItemEntity.chatName = groupEntity?.detail.name ?? '';
         chatItemEntity.targetId = conversation.conversationId;
         print("chatItemEntity.lastUid:${conversation.lastUid}");
-        UserEntity userEntity = await userDao.getUserById(conversation.lastUid);
+        UserEntity? userEntity = await userDao.getUserById(conversation.lastUid);
         if (userEntity != null) {
           chatItemEntity.lastName = userEntity.name;
         }

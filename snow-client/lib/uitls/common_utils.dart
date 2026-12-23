@@ -11,8 +11,8 @@ class CommonUtils {
     return DateTime.now().millisecondsSinceEpoch;
   }
 
-  static String dateFormat(int time){
-    if(time == null) return "";
+  static String dateFormat(int? time) {
+    if (time == null) return "";
     var date = new DateTime.fromMillisecondsSinceEpoch(time);
     final DateFormat formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
     final String formatted = formatter.format(date);

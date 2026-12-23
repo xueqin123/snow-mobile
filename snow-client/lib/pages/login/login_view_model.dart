@@ -12,14 +12,14 @@ class LoginViewModel with ChangeNotifier {
   LoginStatus _loginStatus = LoginStatus.IDLE;
   TextEditingController _phoneController = TextEditingController();
   TextEditingController _passwordController = TextEditingController();
-  StreamController<LoginUserInfo> _loginController;
-  StreamController<String> _toastController;
+  late StreamController<LoginUserInfo> _loginController;
+  late StreamController<String> _toastController;
 
-  get loginStatus => _loginStatus;
+  LoginStatus get loginStatus => _loginStatus;
 
-  get phoneController => _phoneController;
+  TextEditingController get phoneController => _phoneController;
 
-  get passwordController => _passwordController;
+  TextEditingController get passwordController => _passwordController;
 
   Stream<LoginUserInfo> getLoginUserInfoStream() {
     _loginController = StreamController<LoginUserInfo>();
@@ -32,19 +32,19 @@ class LoginViewModel with ChangeNotifier {
   }
 
   //账号密码登录
-  void loginByPassWord() async {
+  Future<void> loginByPassWord() async {
     SLog.i("login()");
     _updateLoginStatus(LoginStatus.LOGGING);
     String phoneNumber = _phoneController.text;
     String password = _passwordController.text;
     SLog.i("phoneNumber: $phoneNumber password: $password");
-    if (!CommonUtils.isChinaPhoneLegal(phoneNumber) || password == null || password.isEmpty) {
+    if (!CommonUtils.isChinaPhoneLegal(phoneNumber) || password.isEmpty) {
       _updateLoginStatus(LoginStatus.LOGIN_FAILED);
       _toastController.sink.add(S.current.loginError);
       return;
     }
     LoginModel loginModel = ModelManager.getInstance().getModel<LoginModel>();
-    LoginUserInfo loginUserInfo = await loginModel.loginByPassWord(phoneNumber, password);
+    LoginUserInfo? loginUserInfo = await loginModel.loginByPassWord(phoneNumber, password);
     SLog.i("loginByPassWord() loginUserInfo:$loginUserInfo");
     if (loginUserInfo == null) {
       _updateLoginStatus(LoginStatus.LOGIN_FAILED);
@@ -66,13 +66,12 @@ class LoginViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  @override
   void close() {
-      _loginController.close();
-      _toastController.close();
+    _loginController.close();
+    _toastController.close();
   }
 
-  setLoginData(String phoneNumber,String password){
+  void setLoginData(String phoneNumber, String password) {
     _phoneController.text = phoneNumber;
     _passwordController.text = password;
   }

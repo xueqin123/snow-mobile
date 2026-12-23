@@ -7,7 +7,7 @@ import 'package:snowclient/data/model/base_model.dart';
 import 'package:snowclient/data/model/message_model.dart';
 
 class ModelManager {
-  static ModelManager _instance;
+  static ModelManager? _instance;
   Map<String, BaseModel> _models = Map<String, BaseModel>();
 
   ModelManager._();
@@ -16,9 +16,9 @@ class ModelManager {
     if (_instance == null) {
       _instance = ModelManager._();
       LoginModel loginModel = LoginModel();
-      _instance.register(loginModel);
+      _instance!.register(loginModel);
     }
-    return _instance;
+    return _instance!;
   }
 
   void init() {

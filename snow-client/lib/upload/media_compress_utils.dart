@@ -18,15 +18,16 @@ class MediaCompressUtils {
     String cachePath = directory.path;
     String filename = originPath.substring(originPath.lastIndexOf("/") + 1);
     String targetPath = "$cachePath/compressed_$filename";
-    File compressedFile = await FlutterImageCompress.compressAndGetFile(
+    XFile? compressedFile = await FlutterImageCompress.compressAndGetFile(
       originPath,
       targetPath,
       quality: 100,
       minHeight: width,
       minWidth: height,
     );
-    print("after compress file size: ${compressedFile.lengthSync()}");
-    return compressedFile.absolute.path;
+    if (compressedFile == null) return originPath;
+    print("after compress file size: ${File(compressedFile.path).lengthSync()}");
+    return compressedFile.path;
   }
 
   static Future<ImageCompressedInfo> compressImageByTargetWidth(String originPath, int targetWidth) async {

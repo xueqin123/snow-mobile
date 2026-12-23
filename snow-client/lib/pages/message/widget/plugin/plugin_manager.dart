@@ -1,20 +1,17 @@
 import 'package:snowclient/pages/message/widget/plugin/plugin.dart';
 
 class PluginManager {
-  List<Plugin> _list = List();
+  List<Plugin> _list = <Plugin>[];
 
   PluginManager._();
 
-  static PluginManager _instance;
+  static PluginManager? _instance;
 
   static PluginManager getInstance() {
-    if (_instance == null) {
-      _instance = PluginManager._();
-    }
-    return _instance;
+    return _instance ??= PluginManager._();
   }
 
-  addPlugin(Plugin plugin) {
+  void addPlugin(Plugin plugin) {
     _list.add(plugin);
   }
 

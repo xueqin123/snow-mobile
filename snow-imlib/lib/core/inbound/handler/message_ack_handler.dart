@@ -17,21 +17,23 @@ class MessageAckHandler extends InboundHandler {
     return false;
   }
 
-  _handleSendStatus(SnowIMContext context, MessageAck messageAck) async {
+  Future<void> _handleSendStatus(SnowIMContext context, MessageAck messageAck) async {
     SnowIMMessageModel model = SnowIMModelManager.getInstance().getModel<SnowIMMessageModel>();
     if (messageAck.code == Code.SUCCESS) {
-      CustomMessage customMessage = await model.updateSendMessage(messageAck.id.toInt(), messageAck.conversationId, SendStatus.SUCCESS, messageAck.cid.toInt());
-      customMessage.cid = messageAck.cid.toInt();
-      customMessage.status = SendStatus.SUCCESS;
-      context.onSendStatusChanged(SendStatus.SUCCESS,customMessage);
+      CustomMessage? customMessage = await model.updateSendMessage(messageAck.id.toInt(), messageAck.conversationId, SendStatus.SUCCESS, messageAck.cid.toInt());
+      if (customMessage != null) {
+        customMessage.cid = messageAck.cid.toInt();
+        customMessage.status = SendStatus.SUCCESS;
+        context.onSendStatusChanged(SendStatus.SUCCESS, customMessage);
+      }
     } else {
-      CustomMessage customMessage = await model.updateSendMessage(messageAck.cid.toInt(), messageAck.conversationId, SendStatus.FAILED, messageAck.cid.toInt());
-      customMessage.cid = messageAck.cid.toInt();
-      customMessage.targetId = messageAck.conversationId;
-      context.onSendStatusChanged(SendStatus.FAILED, customMessage);
+      CustomMessage? customMessage = await model.updateSendMessage(messageAck.cid.toInt(), messageAck.conversationId, SendStatus.FAILED, messageAck.cid.toInt());
+      if (customMessage != null) {
+        customMessage.cid = messageAck.cid.toInt();
+        customMessage.targetId = messageAck.conversationId;
+        context.onSendStatusChanged(SendStatus.FAILED, customMessage);
+      }
     }
     context.onMessageAck(messageAck.cid, messageAck.code);
   }
-
-
 }

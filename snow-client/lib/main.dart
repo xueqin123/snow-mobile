@@ -19,7 +19,6 @@ class SnowApp extends StatelessWidget {
       localizationsDelegates: [S.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       theme: ThemeData(
         primaryColor: Colors.lightBlueAccent,
-        accentColor: Colors.yellow,
       ),
       supportedLocales: S.delegate.supportedLocales,
       debugShowCheckedModeBanner: false,

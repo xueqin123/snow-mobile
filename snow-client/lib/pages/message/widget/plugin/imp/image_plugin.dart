@@ -12,9 +12,9 @@ import 'package:snowclient/pages/message/widget/plugin/plugin.dart';
 import 'package:snowclient/rest/service/upload_service.dart';
 
 class ImagePlugin extends Plugin {
-  UploadService uploadService;
-  ImagePicker imagePicker;
-  MessageModel messageModel;
+  late UploadService uploadService;
+  late ImagePicker imagePicker;
+  late MessageModel messageModel;
 
   ImagePlugin() {
     imagePicker = ImagePicker();
@@ -34,11 +34,10 @@ class ImagePlugin extends Plugin {
   @override
   onClick(BuildContext context, String conversationId, ConversationType type) async {
     MessageViewModel viewModel = Provider.of<MessageViewModel>(context);
-    PickedFile pickedFile = await imagePicker.getImage(source: ImageSource.gallery);
-    SLog.i("gallery file: $pickedFile path:${pickedFile.path} messageModel:$messageModel");
-    String localPath = pickedFile.path;
-    if (localPath != null && localPath.isNotEmpty) {
-      viewModel.sendImageMessage(localPath);
+    XFile? pickedFile = await imagePicker.pickImage(source: ImageSource.gallery);
+    SLog.i("gallery file: $pickedFile messageModel:$messageModel");
+    if (pickedFile != null && pickedFile.path.isNotEmpty) {
+      viewModel.sendImageMessage(pickedFile.path);
     }
   }
 

@@ -12,27 +12,26 @@ class UserDao extends Dao {
 
   Future<List<UserEntity>> getAllUserList() async {
     List<Map<String, dynamic>> map = await database.rawQuery("SELECT * FROM ${DBHelper.TABLE_USER}", null);
-    if (map == null) return null;
     return map.map<UserEntity>((e) {
       return JsonConvert.fromJsonAsT<UserEntity>(e);
     }).toList();
   }
 
-  Future<UserEntity> getUserById(String uid) async {
-    if (uid == null || uid.isEmpty) {
+  Future<UserEntity?> getUserById(String uid) async {
+    if (uid.isEmpty) {
       return null;
     }
     List<Map<String, dynamic>> map = await database.rawQuery("SELECT * FROM ${DBHelper.TABLE_USER} WHERE ${DBHelper.TABLE_USER_COLUMN_UID} = ?", [uid]);
-    if (map == null || map.isEmpty) return null;
+    if (map.isEmpty) return null;
     List<UserEntity> list = map.map<UserEntity>((e) {
       return JsonConvert.fromJsonAsT<UserEntity>(e);
     }).toList();
     return list.first;
   }
 
-  Future saveUserList(List<UserEntity> userList) async {
+  Future<void> saveUserList(List<UserEntity> userList) async {
     SLog.i("saveUserList() currentUid:$currentUid");
-    if (userList == null || userList.isEmpty) return;
+    if (userList.isEmpty) return;
     Batch batch = database.batch();
     userList.forEach((it) {
       if (it.uid == currentUid) {
@@ -54,7 +53,7 @@ class UserDao extends Dao {
     await batch.commit();
   }
 
-  Future saveUser(UserEntity userEntity){
+  Future<void> saveUser(UserEntity userEntity) {
     return saveUserList(<UserEntity>[userEntity]);
   }
 }

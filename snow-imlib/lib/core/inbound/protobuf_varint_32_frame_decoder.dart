@@ -12,17 +12,17 @@ class ProtobufVarint32FrameDecoder {
       restData = data;
     } else {
       Uint8List list = Uint8List(restData.length + data.length);
-      for(int i =0;i<list.length;i++){
-        if(i<restData.length){
+      for (int i = 0; i < list.length; i++) {
+        if (i < restData.length) {
           list[i] = restData[i];
-        }else{
+        } else {
           list[i] = data[i - restData.length];
         }
       }
       restData = list;
     }
-    List<Uint8List> packages = List<Uint8List>();
-    while (restData != null) {
+    List<Uint8List> packages = <Uint8List>[];
+    while (true) {
       MessageDataInfo messageInfo = _getMessageLength(restData);
       SLog.v("ProtobufVarint32FrameDecoder decode MessageDataInfo: $messageInfo");
       int subStart = messageInfo.headLength;

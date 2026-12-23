@@ -5,17 +5,17 @@ import 'package:snowclient/generated/l10n.dart';
 import 'package:snowclient/pages/message/widget/plugin/plugin.dart';
 import 'package:snowclient/pages/message/widget/plugin/plugin_manager.dart';
 
-typedef SendClick = Function();
+typedef SendClick = void Function();
 
 class MessageInputWidget extends StatefulWidget {
-  List<Plugin> plugins;
-  TextEditingController controller;
-  SendClick sendClick;
+  late List<Plugin> plugins;
+  late TextEditingController controller;
+  late SendClick sendClick;
   FocusNode inputFocusNode = FocusNode();
-  String conversationId;
-  ConversationType conversationType;
+  late String conversationId;
+  late ConversationType conversationType;
 
-  unFocusTextInput() {
+  void unFocusTextInput() {
     inputFocusNode.unfocus();
   }
 
@@ -56,17 +56,17 @@ class InputState extends State<MessageInputWidget> {
   }
 
   Widget _buildFunctionWidget(BuildContext context) {
-    return Container(height: 350, child: GridView.builder(gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4,
-        crossAxisSpacing: 20,
-        mainAxisSpacing: 20,
-        childAspectRatio: 1),
-        itemBuilder: (context, index) => _buildItem(context,widget.plugins[index]),
-        itemCount: widget.plugins.length));
+    return Container(
+        height: 350,
+        child: GridView.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 20, mainAxisSpacing: 20, childAspectRatio: 1),
+            itemBuilder: (context, index) => _buildItem(context, widget.plugins[index]),
+            itemCount: widget.plugins.length));
   }
 
-  Widget _buildItem(BuildContext context,Plugin plugin) {
+  Widget _buildItem(BuildContext context, Plugin plugin) {
     return GestureDetector(
-      onTap: ()=>plugin.onClick(context,widget.conversationId,widget.conversationType),
+      onTap: () => plugin.onClick(context, widget.conversationId, widget.conversationType),
       child: Column(
         children: [
           Padding(
@@ -91,8 +91,7 @@ class InputState extends State<MessageInputWidget> {
         Expanded(
           child: Container(
             child: TextField(
-              decoration: InputDecoration(border: OutlineInputBorder(),
-              contentPadding: EdgeInsets.symmetric(vertical: 10)),
+              decoration: InputDecoration(border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(vertical: 10)),
               controller: widget.controller,
               focusNode: widget.inputFocusNode,
               maxLines: null,
@@ -110,9 +109,9 @@ class InputState extends State<MessageInputWidget> {
                 child: IconButton(
                   onPressed: () {
                     setState(() {
-                      if(inputType == InputType.IDLE){
+                      if (inputType == InputType.IDLE) {
                         inputType = InputType.FUNCTION;
-                      }else{
+                      } else {
                         inputType = InputType.IDLE;
                       }
                     });

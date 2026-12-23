@@ -1,5 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:imlib/imlib.dart';
 import 'package:provider/provider.dart';
@@ -16,8 +14,8 @@ class ContactPage extends StatelessWidget {
     ContactViewModel _contactViewModel = ContactViewModel();
     return MultiProvider(
       providers: [
-        StreamProvider<List<UserEntity>>.controller(
-          create: (_) => _contactViewModel.getAllUserController(),
+        StreamProvider<List<UserEntity>>.value(
+          value: _contactViewModel.getAllUserController().stream,
           initialData: <UserEntity>[],
         ),
         ChangeNotifierProvider(
@@ -37,7 +35,7 @@ class ContactStatefulPage extends StatefulWidget {
 }
 
 class ContactState extends State<ContactStatefulPage> {
-  List<UserEntity> userList;
+  late List<UserEntity> userList;
 
   @override
   Widget build(BuildContext context) {

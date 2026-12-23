@@ -5,30 +5,30 @@ import 'package:imlib/message/custom_message.dart';
 import 'package:imlib/utils/s_log.dart';
 
 class TextMessage extends CustomMessage {
-  String text;
+  String text = '';
 
-  TextMessage({this.text});
+  TextMessage({this.text = ''});
 
   @override
-  decode(String json) {
-   Map<String,dynamic> map = jsonDecode(json);
-   text = map["text"];
+  void decode(String json) {
+    Map<String, dynamic> map = jsonDecode(json);
+    text = map["text"]?.toString() ?? '';
   }
 
   @override
   String encode() {
-    Map<String,dynamic>map = Map();
+    Map<String, dynamic> map = Map();
     map["text"] = text;
     return jsonEncode(map);
   }
 }
 
-Widget buildTextMessageWidget(BuildContext context,CustomMessage customMessage) {
-  TextMessage textMessage = customMessage;
+Widget buildTextMessageWidget(BuildContext context, CustomMessage customMessage) {
+  TextMessage textMessage = customMessage as TextMessage;
   return Flexible(
     child: DecoratedBox(
       decoration: const BoxDecoration(color: Colors.blue,
-      borderRadius: BorderRadius.all(Radius.circular(5.0),),
+        borderRadius: BorderRadius.all(Radius.circular(5.0),),
       ),
       child: Padding(
         padding: EdgeInsets.all(10),
@@ -47,7 +47,7 @@ Widget buildTextMessageWidget(BuildContext context,CustomMessage customMessage) 
 
 String buildTextLast(String lastContent) {
   SLog.i("buildTextLast lastContent: $lastContent");
-  return jsonDecode(lastContent)["text"];
+  return (jsonDecode(lastContent) as Map)["text"]?.toString() ?? '';
 }
 
 TextMessage buildEmptyTextMessage() {

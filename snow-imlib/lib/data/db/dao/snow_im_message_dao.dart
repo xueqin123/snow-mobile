@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:imlib/core/snow_im_context.dart';
 import 'package:imlib/data/db/dao/snow_im_dao.dart';
 import 'package:imlib/imlib.dart';
@@ -15,7 +13,7 @@ class SnowIMMessageDao extends SnowIMDao {
 
   saveMessage(SnowMessage snowMessage) {}
 
-  saveSnowMessageList(String conversationId, List<MessageContent> snowMessageList, int UnReadCount) async {
+  Future<void> saveSnowMessageList(String conversationId, List<MessageContent> snowMessageList, int UnReadCount) async {
     SLog.i("messagelist UnReadCount:$UnReadCount");
     Batch batch = database.batch();
     snowMessageList.sort((a, b) => (b.id.toInt() - a.id.toInt()));
@@ -42,7 +40,7 @@ class SnowIMMessageDao extends SnowIMDao {
     await batch.commit();
   }
 
-  saveReceiveSnowMessage(String conversationId, MessageContent it) async {
+  Future<void> saveReceiveSnowMessage(String conversationId, MessageContent it) async {
     await database.rawInsert(
         "INSERT OR REPLACE INTO ${SnowIMDBHelper.TABLE_MESSAGE}"
         " (${SnowIMDBHelper.TABLE_MESSAGE_COLUMN_MESSAGE_ID},"
@@ -57,8 +55,8 @@ class SnowIMMessageDao extends SnowIMDao {
         [it.id.toInt(), it.uid, conversationId, it.type, it.content, it.time.toInt(), SendStatus.SUCCESS.index, ReadStatus.UNREAD.index]);
   }
 
-  updateMessageReadStatus(List<int> messageIdList) async {
-    if (messageIdList == null || messageIdList.isEmpty) {
+  Future<void> updateMessageReadStatus(List<int> messageIdList) async {
+    if (messageIdList.isEmpty) {
       return;
     }
     String placeHolder = "'" + messageIdList.join("','") + "'";
@@ -73,7 +71,7 @@ class SnowIMMessageDao extends SnowIMDao {
         [ReadStatus.READ.index]);
   }
 
-  insertSendMessage(String toUserId, CustomMessage it) async {
+  Future<void> insertSendMessage(String toUserId, CustomMessage it) async {
     it.content = it.encode();
     await database.rawInsert(
         "INSERT INTO ${SnowIMDBHelper.TABLE_MESSAGE}"
@@ -89,7 +87,7 @@ class SnowIMMessageDao extends SnowIMDao {
         [it.cid, it.uid, toUserId, it.type, it.content, it.time, it.status.index, ReadStatus.READ.index]);
   }
 
-  updateSendMessage(int messageId, String conversationId, SendStatus status, int cid) async {
+  Future<void> updateSendMessage(int messageId, String conversationId, SendStatus status, int cid) async {
     await database.rawUpdate(
         "UPDATE ${SnowIMDBHelper.TABLE_MESSAGE}"
         " SET "
@@ -109,7 +107,7 @@ class SnowIMMessageDao extends SnowIMDao {
         "AND "
         "${SnowIMDBHelper.TABLE_MESSAGE_COLUMN_READ_STATUS} = ? ",
         [conversationId, ReadStatus.UNREAD.index]);
-    return list == null ? 0 : list.length;
+    return list.length;
   }
 
   Future<int> getTotalUnReadMessageCount() async {
@@ -118,7 +116,7 @@ class SnowIMMessageDao extends SnowIMDao {
         "WHERE "
         "${SnowIMDBHelper.TABLE_MESSAGE_COLUMN_READ_STATUS} = ? ",
         [ReadStatus.UNREAD.index]);
-    return list == null ? 0 : list.length;
+    return list.length;
   }
 
   Future<List<CustomMessage>> getCustomMessageList(String conversationId, int beginId) async {
@@ -144,12 +142,12 @@ class SnowIMMessageDao extends SnowIMDao {
     return mapList.map((e) => _convertCustomMessage(e)).toList();
   }
 
-  Future<CustomMessage> getCustomMessageByMessageId(int messageId) async {
+  Future<CustomMessage?> getCustomMessageByMessageId(int messageId) async {
     List<Map<String, dynamic>> maps = await database.rawQuery(
         "SELECT * FROM ${SnowIMDBHelper.TABLE_MESSAGE}"
         " WHERE ${SnowIMDBHelper.TABLE_MESSAGE_COLUMN_MESSAGE_ID} = ?",
         [messageId]);
-    if (maps == null || maps.isEmpty) {
+    if (maps.isEmpty) {
       return null;
     }
     Map<String, dynamic> map = maps.first;
@@ -157,18 +155,18 @@ class SnowIMMessageDao extends SnowIMDao {
   }
 
   CustomMessage _convertCustomMessage(Map<String, dynamic> map) {
-    String type = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_MESSAGE_TYPE];
-    CustomMessage readyMessage = MessageManager.getInstance().getMessageProvider(type)();
-    readyMessage.id = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_MESSAGE_ID];
-    readyMessage.uid = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_FROM_UID];
+    String type = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_MESSAGE_TYPE] ?? '';
+    CustomMessage readyMessage = MessageManager.getInstance().getMessageProvider(type)!();
+    readyMessage.id = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_MESSAGE_ID] ?? 0;
+    readyMessage.uid = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_FROM_UID] ?? '';
     readyMessage.type = type;
-    readyMessage.conversationId = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_CONVERSATION_ID];
-    String content = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_CONTENT];
+    readyMessage.conversationId = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_CONVERSATION_ID] ?? '';
+    String content = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_CONTENT] ?? '';
     readyMessage.content = content;
     readyMessage.decode(content);
     readyMessage.direction = _getDirection(readyMessage.uid);
-    readyMessage.time = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_TIME];
-    int status = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_STATUS];
+    readyMessage.time = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_TIME] ?? 0;
+    int status = map[SnowIMDBHelper.TABLE_MESSAGE_COLUMN_STATUS] ?? 0;
     readyMessage.status = SendStatus.values.where((element) => element.index == status).first;
     return readyMessage;
   }

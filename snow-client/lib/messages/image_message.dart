@@ -9,25 +9,25 @@ import 'package:snowclient/generated/l10n.dart';
 import 'package:snowclient/pages/message/message_view_model.dart';
 
 class ImageMessage extends CustomMessage {
-  String localPath;
-  String remoteUrl;
-  String base64;
-  bool isOriginal;
-  Uint8List bytes;
-  int width;
-  int height;
+  String? localPath;
+  String? remoteUrl;
+  String? base64;
+  bool isOriginal = false;
+  Uint8List? bytes;
+  int? width;
+  int? height;
 
   ImageMessage({this.localPath});
 
   @override
-  decode(String json) {
+  void decode(String json) {
     Map<String, dynamic> map = jsonDecode(json);
-    remoteUrl = map["remoteUrl"];
-    base64 = map["base64"];
-    isOriginal = map["isOriginal"];
-    width = map["width"];
-    height = map["height"];
-    bytes = base64Decode(base64);
+    remoteUrl = map["remoteUrl"]?.toString();
+    base64 = map["base64"]?.toString();
+    isOriginal = map["isOriginal"] == true;
+    width = map["width"]?.toInt();
+    height = map["height"]?.toInt();
+    bytes = base64Decode(base64 ?? '');
   }
 
   @override
@@ -44,15 +44,15 @@ class ImageMessage extends CustomMessage {
 
 Widget buildImageMessageWidget(BuildContext context, CustomMessage customMessage) {
   SLog.i("ImageMessage buildImageMessageWidget ${customMessage.cid}");
-  ImageMessage imageMessage = customMessage;
-  double imageWidth = imageMessage.width == null ? null : imageMessage.width.toDouble();
-  double imageHeight = imageMessage.height == null ? null : imageMessage.height.toDouble();
+  ImageMessage imageMessage = customMessage as ImageMessage;
+  double? imageWidth = imageMessage.width?.toDouble();
+  double? imageHeight = imageMessage.height?.toDouble();
   SLog.i("ImageMessage imageWidth $imageWidth imageHeight:$imageHeight");
-  double maxwidth = imageWidth;
-  double maxHeight = imageHeight;
-  if(imageWidth > 150.0){
+  double maxwidth = imageWidth ?? 0;
+  double maxHeight = imageHeight ?? 0;
+  if ((imageWidth ?? 0) > 150.0) {
     maxwidth = 150.0;
-    maxHeight = imageHeight*maxwidth/imageWidth;
+    maxHeight = (imageHeight ?? 0) * maxwidth / (imageWidth ?? 1);
   }
   SLog.i("ImageMessage maxwidth $imageWidth imageWidth:$imageHeight");
   return Container(
@@ -60,7 +60,7 @@ Widget buildImageMessageWidget(BuildContext context, CustomMessage customMessage
     height: maxHeight,
     child: Stack(
       children: [
-        Image.memory(imageMessage.bytes),
+        Image.memory(imageMessage.bytes ?? Uint8List(0)),
         Align(
           alignment: Alignment.center,
           child: _buildProgress(context, customMessage),
@@ -73,7 +73,7 @@ Widget buildImageMessageWidget(BuildContext context, CustomMessage customMessage
 Widget _buildProgress(BuildContext context, CustomMessage customMessage) {
   MessageViewModel viewModel = Provider.of<MessageViewModel>(context);
   return Visibility(
-    visible: customMessage.cid != null && (customMessage.status == SendStatus.SENDING || customMessage.status == SendStatus.PERSIST),
+    visible: customMessage.status == SendStatus.SENDING || customMessage.status == SendStatus.PERSIST,
     child: Container(
       width: 40,
       height: 20,
@@ -84,7 +84,7 @@ Widget _buildProgress(BuildContext context, CustomMessage customMessage) {
           )),
       child: ChangeNotifierProvider(
         create: (context) => viewModel.getProgressViewModel(customMessage.cid),
-        child: Consumer(builder: (BuildContext context, ProgressViewModel progressViewModel, Widget child) {
+        child: Consumer(builder: (BuildContext context, ProgressViewModel progressViewModel, Widget? child) {
           return _buildProgressText(progressViewModel.progressInfo.progress);
         }),
       ),
@@ -92,7 +92,7 @@ Widget _buildProgress(BuildContext context, CustomMessage customMessage) {
   );
 }
 
-_buildProgressText(int progress) {
+Widget _buildProgressText(int progress) {
   SLog.i("_buildProgressText $progress");
   return Text("$progress%");
 }

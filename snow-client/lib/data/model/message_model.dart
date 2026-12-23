@@ -6,50 +6,49 @@ import 'package:imlib/proto/message.pbenum.dart';
 import 'package:snowclient/data/entity/user_entity.dart';
 import 'package:snowclient/data/model/contact_model.dart';
 import 'package:snowclient/data/model/model_manager.dart';
-import 'package:snowclient/messages/text_message.dart';
 import 'package:snowclient/snow_im_client.dart';
 
 import 'base_model.dart';
 import 'notifier.dart';
 
 class MessageModel extends BaseModel {
-  MessageNotifier messageNotifier;
-  List<CustomMessage> missedMessage = List<CustomMessage>();
+  MessageNotifier? messageNotifier;
+  List<CustomMessage> missedMessage = <CustomMessage>[];
 
   MessageModel() {
     SnowIMLib.getCustomMessageStream().listen((event) {
-      if (messageNotifier != null && event.targetId == messageNotifier.targetId) {
-        messageNotifier.onReceive(event);
+      if (messageNotifier != null && event.targetId == messageNotifier!.targetId) {
+        messageNotifier!.onReceive(event);
       }
     });
   }
 
   StreamController<List<MessageWrapper>> getMessageController(String targetId, ConversationType conversationType) {
     messageNotifier = MessageNotifier(targetId);
-    SnowIMLib.getHistoryMessage(targetId, conversationType, 0, 20).then((value) => {messageNotifier.onHistory(value)});
-    return messageNotifier.streamController;
+    SnowIMLib.getHistoryMessage(targetId, conversationType, 0, 20).then((value) => {messageNotifier!.onHistory(value)});
+    return messageNotifier!.streamController;
   }
 
-  sendTextMessage(String targetId, String text, ConversationType conversationType) {
+  void sendTextMessage(String targetId, String text, ConversationType conversationType) {
     SnowImClient.sendTextMessage(targetId, text, conversationType, _messageSendBlock);
   }
 
-  sendImageMessage(String targetId, String localPath, ConversationType type, SendProgressBlock processBlock) {
+  void sendImageMessage(String targetId, String localPath, ConversationType type, SendProgressBlock processBlock) {
     SnowImClient.sendImageMessage(targetId, type, localPath, false, _messageSendBlock, processBlock);
   }
 
-  _messageSendBlock(SendStatus status, CustomMessage customMessage) {
+  void _messageSendBlock(SendStatus status, CustomMessage customMessage) {
     if (messageNotifier != null) {
-       messageNotifier.onSend(status, customMessage);
+      messageNotifier!.onSend(status, customMessage);
     }
   }
 }
 
 class MessageNotifier extends Notifier<List<MessageWrapper>> {
   String targetId;
-  List<MessageWrapper> data = List();
+  List<MessageWrapper> data = <MessageWrapper>[];
 
-  onSend(SendStatus status, CustomMessage customMessage) async {
+  Future<void> onSend(SendStatus status, CustomMessage customMessage) async {
     SLog.i("MessageNotifier onSend() $status customMessage.cid: ${customMessage.cid}");
     if (status == SendStatus.SENDING) {
       MessageWrapper messageWrapper = await MessageWrapper.create(customMessage);
@@ -58,7 +57,7 @@ class MessageNotifier extends Notifier<List<MessageWrapper>> {
       for (MessageWrapper element in data) {
         SLog.i("MessageNotifier targetCid ${element.customMessage.cid} customCid:${customMessage.cid}}");
         CustomMessage old = element.customMessage;
-        if (customMessage.cid != null && customMessage.cid == old.cid) {
+        if (customMessage.cid == old.cid) {
           old.id = customMessage.id;
           old.status = customMessage.status;
           old.time = customMessage.time;
@@ -71,16 +70,16 @@ class MessageNotifier extends Notifier<List<MessageWrapper>> {
     post();
   }
 
-  onReceive(CustomMessage customMessage) async {
+  Future<void> onReceive(CustomMessage customMessage) async {
     SLog.i("MessageNotifier onReceive() $customMessage");
     MessageWrapper messageWrapper = await MessageWrapper.create(customMessage);
     data.add(messageWrapper);
     post();
   }
 
-  onHistory(List<CustomMessage> historyList) async {
+  Future<void> onHistory(List<CustomMessage> historyList) async {
     SLog.i("MessageNotifier onHistory() ${historyList.length}");
-    List<MessageWrapper> wrapperList = List();
+    List<MessageWrapper> wrapperList = <MessageWrapper>[];
     for (CustomMessage customMessage in historyList) {
       MessageWrapper messageWrapper = await MessageWrapper.create(customMessage);
       wrapperList.add(messageWrapper);
@@ -92,13 +91,13 @@ class MessageNotifier extends Notifier<List<MessageWrapper>> {
   MessageNotifier(this.targetId);
 
   @override
-  Future post() async {
+  Future<void> post() async {
     SLog.i("MessageNotifier post() data.length: ${data.length}");
     if (streamController.isClosed) {
       SLog.i("MessageNotifier post() streamController.isClosed: ${streamController.isClosed}");
       return;
     }
-    List<MessageWrapper> d = List();
+    List<MessageWrapper> d = <MessageWrapper>[];
     d.addAll(data);
     d.sort((a, b) => b.customMessage.time - a.customMessage.time);
     List<int> messageIds = d.map((e) => e.customMessage.id).toList();
@@ -108,7 +107,7 @@ class MessageNotifier extends Notifier<List<MessageWrapper>> {
 }
 
 class MessageWrapper {
-  UserEntity userEntity;
+  UserEntity? userEntity;
   CustomMessage customMessage;
 
   MessageWrapper(this.userEntity, this.customMessage);
@@ -116,7 +115,7 @@ class MessageWrapper {
   static Future<MessageWrapper> create(CustomMessage customMessage) async {
     SLog.i("messagewrapper create cid:${customMessage.cid}");
     ContactModel contactModel = ModelManager.getInstance().getModel<ContactModel>();
-    UserEntity userEntity = await contactModel.getUserById(customMessage.uid);
+    UserEntity? userEntity = await contactModel.getUserById(customMessage.uid);
     return MessageWrapper(userEntity, customMessage);
   }
 }

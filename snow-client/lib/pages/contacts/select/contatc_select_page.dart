@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:imlib/data/db/entity/group_entity.dart';
@@ -30,7 +29,7 @@ class ContactSelectStatefulPage extends StatefulWidget {
 }
 
 class ContactSelectState extends State<ContactSelectStatefulPage> {
-  ContactSelectViewModel viewModel;
+  late ContactSelectViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -132,8 +131,8 @@ class ContactSelectState extends State<ContactSelectStatefulPage> {
     );
   }
 
-  _onConfirmClick() async {
-    GroupEntity groupEntity = await viewModel.createGroup();
+  Future<void> _onConfirmClick() async {
+    GroupEntity? groupEntity = await viewModel.createGroup();
     SLog.i("ContactSelectPage groupEntity: $groupEntity");
     if (groupEntity != null) {
       Fluttertoast.showToast(msg: S.of(context).createGroupSuccess, textColor: Colors.black45);

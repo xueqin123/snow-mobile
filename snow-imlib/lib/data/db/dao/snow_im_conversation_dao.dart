@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:imlib/data/db/dao/snow_im_dao.dart';
 import 'package:imlib/data/db/entity/conversation_entity.dart';
 import 'package:imlib/data/db/snow_im_db_helper.dart';
@@ -10,7 +8,7 @@ import 'package:sqflite_common/sqlite_api.dart';
 class SnowIMConversationDao extends SnowIMDao {
   SnowIMConversationDao(Database database) : super(database);
 
-  saveConversationList(List<ConversationInfo> conversationList) async {
+  Future<void> saveConversationList(List<ConversationInfo> conversationList) async {
     List<Conversation> list = conversationList.map((e) => _convertConversation(e)).toList();
     Batch batch = database.batch();
     list.forEach((it) {
@@ -37,30 +35,29 @@ class SnowIMConversationDao extends SnowIMDao {
   Future<List<Conversation>> getConversationAllList() async {
     List<Map<String, dynamic>> mapList = await database.rawQuery("SELECT * FROM ${SnowIMDBHelper.TABLE_CONVERSATION}"
         " ORDER BY ${SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_TIME} DESC", null);
-    if (mapList == null) return null;
-    return mapList.map((e) => _convertMap(e)).where((element) => element.readMsgId!=null).toList();
+    return mapList.map((e) => _convertMap(e)).toList();
   }
 
-  Future<Conversation> getSingleConversationByTarget(String targetId) async {
+  Future<Conversation?> getSingleConversationByTarget(String targetId) async {
     List<Map<String, dynamic>> mapList = await database.rawQuery(
         "SELECT * FROM "
         "${SnowIMDBHelper.TABLE_CONVERSATION} "
         "WHERE ${SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_TYPE} = ? "
         "AND ${SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_UID_LIST} LIKE ?",
         [ConversationType.SINGLE.value, "%" + targetId + "%"]);
-    if (mapList == null || mapList.isEmpty) return null;
+    if (mapList.isEmpty) return null;
     var item = mapList.first;
     return _convertMap(item);
   }
 
-  Future<Conversation> getConversationByConversationId(String conversationId) async {
+  Future<Conversation?> getConversationByConversationId(String conversationId) async {
     List<Map<String, dynamic>> mapList = await database.rawQuery(
         "SELECT * FROM "
         "${SnowIMDBHelper.TABLE_CONVERSATION} "
         "WHERE "
         "${SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_CONVERSATION_ID} = ?",
         [conversationId]);
-    if (mapList == null || mapList.isEmpty) return null;
+    if (mapList.isEmpty) return null;
     var item = mapList.first;
     return _convertMap(item);
   }
@@ -84,17 +81,17 @@ class SnowIMConversationDao extends SnowIMDao {
 
   Conversation _convertMap(Map<String, dynamic> map) {
     Conversation temp = Conversation();
-    temp.conversationId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_CONVERSATION_ID];
-    temp.type = ConversationType.valueOf(map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_TYPE]);
-    temp.setUidListString(map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_UID_LIST]);
-    temp.groupId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_GROUP_ID];
-    temp.readMsgId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_READ_MESSAGE_ID];
-    temp.lastId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_ID];
-    temp.lastUid = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_UID];
-    temp.lastType = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_TYPE];
-    temp.lastContent = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_CONTENT];
-    temp.lastTime = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_TIME];
-    temp.time = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_TIME];
+    temp.conversationId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_CONVERSATION_ID] ?? '';
+    temp.type = ConversationType.valueOf(map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_TYPE]) ?? ConversationType.SINGLE;
+    temp.setUidListString(map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_UID_LIST] ?? '');
+    temp.groupId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_GROUP_ID] ?? '';
+    temp.readMsgId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_READ_MESSAGE_ID] ?? 0;
+    temp.lastId = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_ID] ?? 0;
+    temp.lastUid = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_UID] ?? '';
+    temp.lastType = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_TYPE] ?? '';
+    temp.lastContent = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_CONTENT] ?? '';
+    temp.lastTime = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_LAST_TIME] ?? 0;
+    temp.time = map[SnowIMDBHelper.TABLE_CONVERSATION_COLUMN_TIME] ?? 0;
     return temp;
   }
 }

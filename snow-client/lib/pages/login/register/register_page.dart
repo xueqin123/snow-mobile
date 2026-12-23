@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
@@ -10,7 +9,10 @@ class RegisterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     RegisterViewModel viewModel = RegisterViewModel();
     return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => viewModel), StreamProvider.controller(create: (_) => viewModel.getToastController())],
+      providers: [
+        ChangeNotifierProvider(create: (_) => viewModel),
+        StreamProvider<String>.value(value: viewModel.getToastController().stream, initialData: ''),
+      ],
       child: RegisterStatefulPage(),
     );
   }
@@ -27,13 +29,13 @@ class RegisterState extends State<RegisterStatefulPage> {
   FocusNode _nameNode = FocusNode();
   FocusNode _passwordFocusNode = FocusNode();
   FocusNode _confirmFocusNode = FocusNode();
-  RegisterViewModel _viewModel;
+  late RegisterViewModel _viewModel;
 
   @override
   Widget build(BuildContext context) {
     _viewModel = Provider.of<RegisterViewModel>(context);
     String toastMsg = Provider.of<String>(context);
-    if (toastMsg != null && toastMsg.isNotEmpty) {
+    if (toastMsg.isNotEmpty) {
       Fluttertoast.showToast(msg: toastMsg);
     }
     return Scaffold(
@@ -56,9 +58,7 @@ class RegisterState extends State<RegisterStatefulPage> {
                   keyboardType: TextInputType.number,
                   controller: _viewModel.phoneController,
                   decoration: InputDecoration(icon: Icon(Icons.person), labelText: S.of(context).loginPhoneNumber, border: OutlineInputBorder()),
-                  style: TextStyle(
-                    fontSize: 20,
-                  ),
+                  style: TextStyle(fontSize: 20),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -70,9 +70,7 @@ class RegisterState extends State<RegisterStatefulPage> {
                   },
                   controller: _viewModel.nameController,
                   decoration: InputDecoration(icon: Icon(Icons.ac_unit), labelText: S.of(context).nickName, border: OutlineInputBorder()),
-                  style: TextStyle(
-                    fontSize: 20,
-                  ),
+                  style: TextStyle(fontSize: 20),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -86,9 +84,7 @@ class RegisterState extends State<RegisterStatefulPage> {
                   keyboardType: TextInputType.visiblePassword,
                   controller: _viewModel.passwordController,
                   decoration: InputDecoration(icon: Icon(Icons.lock), labelText: S.of(context).loginPassword, border: OutlineInputBorder()),
-                  style: TextStyle(
-                    fontSize: 20,
-                  ),
+                  style: TextStyle(fontSize: 20),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5.0),
@@ -103,9 +99,7 @@ class RegisterState extends State<RegisterStatefulPage> {
                       icon: Icon(Icons.lock),
                       labelText: S.of(context).confirmPassword,
                     ),
-                    style: TextStyle(
-                      fontSize: 20,
-                    )),
+                    style: TextStyle(fontSize: 20)),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10.0),
                 ),
@@ -126,7 +120,8 @@ class RegisterState extends State<RegisterStatefulPage> {
           child: Center(
             child: SizedBox(
               width: 160,
-              child: RaisedButton(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.lightBlueAccent),
                 onPressed: () {
                   _confirmFocusNode.unfocus();
                   _registerAccount();
@@ -135,7 +130,6 @@ class RegisterState extends State<RegisterStatefulPage> {
                   S.of(context).registerAccount,
                   style: TextStyle(fontSize: 20),
                 ),
-                color: Colors.lightBlueAccent,
               ),
             ),
           ),
@@ -146,7 +140,7 @@ class RegisterState extends State<RegisterStatefulPage> {
             child: CircularProgressIndicator(
               strokeWidth: 4.0,
               backgroundColor: Colors.blue,
-              valueColor: new AlwaysStoppedAnimation<Color>(Colors.red),
+              valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
             ),
           ),
         ),
@@ -158,8 +152,8 @@ class RegisterState extends State<RegisterStatefulPage> {
     );
   }
 
-  _registerAccount() async {
-    AccountInfo accountInfo = await _viewModel.registerAccount();
+  Future<void> _registerAccount() async {
+    AccountInfo? accountInfo = await _viewModel.registerAccount();
     if (accountInfo != null) {
       Navigator.pop<AccountInfo>(context, accountInfo);
     }

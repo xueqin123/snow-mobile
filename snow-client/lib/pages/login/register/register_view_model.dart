@@ -12,10 +12,9 @@ import 'package:snowclient/uitls/common_utils.dart';
 class RegisterViewModel with ChangeNotifier {
   TextEditingController _phoneController = TextEditingController();
   TextEditingController _nameController = TextEditingController();
-
   TextEditingController _passwordController = TextEditingController();
   TextEditingController _confirmPasswordController = TextEditingController();
-  StreamController<String> _toastController;
+  late StreamController<String> _toastController;
 
   TextEditingController get phoneController => _phoneController;
 
@@ -26,11 +25,11 @@ class RegisterViewModel with ChangeNotifier {
   TextEditingController get nameController => _nameController;
   RegisterStatus registerStatus = RegisterStatus.IDLE;
 
-  Future<AccountInfo> registerAccount() async {
+  Future<AccountInfo?> registerAccount() async {
     String phoneNumber = _phoneController.text;
     String name = _nameController.text;
     String password = _passwordController.text;
-    String confirmPassword = _passwordController.text;
+    String confirmPassword = _confirmPasswordController.text;
     SLog.i("registerAccount() phoneNumber:$phoneNumber name:$name password:$password confirmPassword:$confirmPassword");
     if (!CommonUtils.isChinaPhoneLegal(phoneNumber)) {
       _toastController.sink.add(S.current.loginError);
@@ -38,21 +37,21 @@ class RegisterViewModel with ChangeNotifier {
       return null;
     }
 
-    if (name == null || name.isEmpty) {
+    if (name.isEmpty) {
       _toastController.sink.add(S.current.nickNameIllegal);
       _setRegisterStatus(RegisterStatus.REGISTER_FAILED);
       return null;
     }
 
-    if ((password == null || password.isEmpty) && (confirmPassword == null || confirmPassword.isEmpty) && password != confirmPassword) {
+    if (password.isEmpty || confirmPassword.isEmpty || password != confirmPassword) {
       _toastController.sink.add(S.current.passwordIllegal);
       _setRegisterStatus(RegisterStatus.REGISTER_FAILED);
       return null;
     }
     _setRegisterStatus(RegisterStatus.REGISTERING);
-    BaseResult<String> result = await HttpManager.getInstance().getService<LoginService>().registerAccount(phoneNumber, name, password);
-    _toastController.sink.add(result.msg);
-    bool isSuccess = result.code == ServerCode.SUCCESS;
+    BaseResult<String>? result = await HttpManager.getInstance().getService<LoginService>().registerAccount(phoneNumber, name, password);
+    _toastController.sink.add(result?.msg ?? '');
+    bool isSuccess = result != null && result.code == ServerCode.SUCCESS;
     if (isSuccess) {
       _setRegisterStatus(RegisterStatus.REGISTER_SUCCESS);
     } else {
@@ -69,7 +68,7 @@ class RegisterViewModel with ChangeNotifier {
     return _toastController;
   }
 
-  _setRegisterStatus(RegisterStatus state) {
+  void _setRegisterStatus(RegisterStatus state) {
     registerStatus = state;
     notifyListeners();
   }

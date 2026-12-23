@@ -12,7 +12,7 @@ class SnowMessageEncoder extends OutboundEncoder<SnowMessage> {
     Uint8List sendBody = data.writeToBuffer();
     SLog.v("SnowMessageEncoder encode end!");
     if (next != null) {
-      next.encodeSend(context, sendBody);
+      next!.encodeSend(context, sendBody);
     }
   }
 }

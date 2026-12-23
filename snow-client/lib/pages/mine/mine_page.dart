@@ -1,5 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
@@ -19,7 +17,10 @@ class MinePage extends StatelessWidget {
     MineViewModel viewModel = MineViewModel();
     return MultiProvider(
       providers: [
-        StreamProvider.controller(create: (_) => viewModel.getMineEntityController()),
+        StreamProvider<UserEntity>.value(
+          value: viewModel.getMineEntityController().stream,
+          initialData: UserEntity(),
+        ),
         ChangeNotifierProvider(create: (_) => viewModel),
       ],
       child: MineStatefulPage(),
@@ -35,18 +36,18 @@ class MineStatefulPage extends StatefulWidget {
 }
 
 class MineState extends State<MineStatefulPage> {
-  UserEntity userEntity;
-  MineViewModel viewModel;
+  late UserEntity userEntity;
+  late MineViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     userEntity = Provider.of<UserEntity>(context);
     viewModel = Provider.of<MineViewModel>(context);
     SLog.i("MinePage build userEntity = $userEntity");
-    String name = userEntity == null ? "" : userEntity.name;
-    String phone = userEntity == null ? "" : userEntity.username;
-    String uid = userEntity == null ? "" : userEntity.uid;
-    String portraitUrl = userEntity == null ? "" : userEntity.portrait;
+    String name = userEntity.name;
+    String phone = userEntity.username;
+    String uid = userEntity.uid;
+    String portraitUrl = userEntity.portrait;
     return Column(
       children: [
         _buildHeader(name, portraitUrl),
@@ -101,15 +102,16 @@ class MineState extends State<MineStatefulPage> {
     );
   }
 
-  _updatePortrait() async {
-    PickedFile pickedFile = await ImagePicker().getImage(source: ImageSource.gallery);
+  Future<void> _updatePortrait() async {
+    XFile? pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (pickedFile == null) return;
     String originPath = pickedFile.path;
     SLog.i("_updatePortrait originPath:$originPath");
-    String croppedPath = await _getCropImage(originPath);
+    String? croppedPath = await _getCropImage(originPath);
+    if (croppedPath == null) return;
     SLog.i("_updatePortrait croppedPath:$croppedPath");
     String compressedPath = await MediaCompressUtils.compressImage(croppedPath, 480, 480);
-    String remoteUrl = await viewModel.updatePortrait(compressedPath);
+    String? remoteUrl = await viewModel.updatePortrait(compressedPath);
     if (remoteUrl != null) {
       Fluttertoast.showToast(msg: S.of(context).success, textColor: Colors.black45);
     } else {
@@ -117,11 +119,11 @@ class MineState extends State<MineStatefulPage> {
     }
   }
 
-  Future<String> _getCropImage(String originPath) async {
-    Map arg = Map();
+  Future<String?> _getCropImage(String originPath) async {
+    Map<String, Object> arg = Map();
     arg[ImageCropPage.ORIGIN_FILE_PATH] = originPath;
     var result = await Navigator.pushNamed(context, ConstRouter.IMAGE_CROP_PAGE, arguments: arg);
-    return result;
+    return result as String?;
   }
 
   Widget _buildItem(String phone) {

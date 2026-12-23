@@ -1,23 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:imlib/data/db/model/snow_im_group_model.dart';
 import 'package:imlib/data/db/model/snow_im_message_model.dart';
 import 'package:imlib/data/db/model/snow_im_conversation_model.dart';
 import 'package:imlib/data/db/model/snow_im_model.dart';
 
 class SnowIMModelManager {
-  static SnowIMModelManager _instance;
+  static SnowIMModelManager? _instance;
   Map<String, SnowIMModel> _models = Map<String, SnowIMModel>();
 
   SnowIMModelManager._();
 
   static SnowIMModelManager getInstance() {
-    if (_instance == null) {
-      _instance = SnowIMModelManager._();
-    }
-    return _instance;
+    return _instance ??= SnowIMModelManager._();
   }
 
-  init(){
+  void init() {
     SnowIMConversationModel conversationModel = SnowIMConversationModel();
     register(conversationModel);
     SnowIMMessageModel messageModel = SnowIMMessageModel();

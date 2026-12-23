@@ -5,8 +5,8 @@ import 'package:snowclient/data/entity/user_entity.dart';
 import 'package:snowclient/data/model/contact_model.dart';
 import 'package:snowclient/data/model/model_manager.dart';
 
-class ContactViewModel  with ChangeNotifier {
-  ContactModel contactModel;
+class ContactViewModel extends ChangeNotifier {
+  late ContactModel contactModel;
 
   ContactViewModel() {
     contactModel = ModelManager.getInstance().getModel<ContactModel>();
@@ -14,9 +14,5 @@ class ContactViewModel  with ChangeNotifier {
 
   StreamController<List<UserEntity>> getAllUserController() {
     return contactModel.getAllUserController();
-  }
-
-  Stream<int> getTestStream(){
-    return Stream.periodic(Duration(seconds: 1),(i)=>i);
   }
 }

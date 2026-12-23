@@ -7,8 +7,8 @@ class SnowIMHostService extends SnowIMHttpService {
   SnowIMHostService(SnowIMHttpHelper httpHelper) : super(httpHelper);
   static const String _SOCKET_REQUEST = "/admin/server/socket";
 
-  Future<HostEntity> getHost(String token) async {
-    BaseResult<HostEntity> baseResult = await httpHelper.get<HostEntity>(_SOCKET_REQUEST, null, null);
-    return baseResult.data;
+  Future<HostEntity?> getHost(String token) async {
+    BaseResult<HostEntity>? baseResult = await httpHelper.get<HostEntity>(_SOCKET_REQUEST, null, null);
+    return baseResult?.data;
   }
 }

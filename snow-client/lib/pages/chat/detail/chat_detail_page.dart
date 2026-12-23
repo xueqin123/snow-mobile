@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:imlib/proto/message.pbenum.dart';
@@ -9,20 +8,22 @@ import 'package:snowclient/pages/chat/detail/chat_detail_view_model.dart';
 class ChatDetailPage extends StatelessWidget {
   static const String TARGET_ID = "target_id";
   static const String CONVERSATION_TYPE = "conversation_type";
-  String targetId;
-  ConversationType conversationType;
+  late String targetId;
+  late ConversationType conversationType;
 
   @override
   Widget build(BuildContext context) {
-    Map args = ModalRoute.of(context).settings.arguments;
-    targetId = args[TARGET_ID];
-    conversationType = args[CONVERSATION_TYPE];
+    final Map<dynamic, dynamic> args = ModalRoute.of(context)!.settings.arguments as Map<dynamic, dynamic>;
+    targetId = args[TARGET_ID] as String;
+    conversationType = args[CONVERSATION_TYPE] as ConversationType;
     ChatDetailViewModel viewModel = ChatDetailViewModel(targetId, conversationType);
 
     return MultiProvider(
       providers: [
-        FutureProvider(create: (_) => viewModel.getChatName(),
-        initialData: "",),
+        FutureProvider<String>(
+          create: (_) => viewModel.getChatName(),
+          initialData: "",
+        ),
         ChangeNotifierProvider(create: (_) => viewModel),
       ],
       child: ChatDetailStatefulPage(targetId, conversationType),
@@ -31,8 +32,8 @@ class ChatDetailPage extends StatelessWidget {
 }
 
 class ChatDetailStatefulPage extends StatefulWidget {
-  String targetId;
-  ConversationType conversationType;
+  final String targetId;
+  final ConversationType conversationType;
 
   ChatDetailStatefulPage(this.targetId, this.conversationType);
 
@@ -43,7 +44,7 @@ class ChatDetailStatefulPage extends StatefulWidget {
 }
 
 class ChatDetailState extends State<ChatDetailStatefulPage> {
-  ChatDetailViewModel viewModel;
+  late ChatDetailViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +59,7 @@ class ChatDetailState extends State<ChatDetailStatefulPage> {
         children: [
           Visibility(
               visible: widget.conversationType == ConversationType.GROUP,
-              child: RaisedButton(
+              child: ElevatedButton(
                 onPressed: () => _dismissGroup(widget.targetId),
                 child: Text(S.of(context).dissmissGroup),
               ))
@@ -67,12 +68,12 @@ class ChatDetailState extends State<ChatDetailStatefulPage> {
     );
   }
 
-  _dismissGroup(String targetId) async {
+  Future<void> _dismissGroup(String targetId) async {
     bool isSuccess = await viewModel.dismissGroup(targetId);
     if (isSuccess) {
-      Fluttertoast.showToast(msg: S.of(context).dissmissGroupSuccess,textColor: Colors.black45);
+      Fluttertoast.showToast(msg: S.of(context).dissmissGroupSuccess, textColor: Colors.black45);
     } else {
-      Fluttertoast.showToast(msg: S.of(context).dissmissGroupFailed,textColor: Colors.black45);
+      Fluttertoast.showToast(msg: S.of(context).dissmissGroupFailed, textColor: Colors.black45);
     }
   }
 }

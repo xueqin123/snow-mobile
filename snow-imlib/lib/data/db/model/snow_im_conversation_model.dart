@@ -15,13 +15,13 @@ import '../../../imlib.dart';
 
 class SnowIMConversationModel extends SnowIMModel {
   // ignore: close_sinks
-  StreamController<List<Conversation>> _conversationListController;
+  late StreamController<List<Conversation>> _conversationListController;
 
   // ignore: close_sinks
-  StreamController<int> _totalUnReadCountController;
-  SnowIMConversationDao conversationDao;
-  SnowIMMessageDao snowIMMessageDao;
-  SnowIMGroupDao snowIMGroupDao;
+  late StreamController<int> _totalUnReadCountController;
+  late SnowIMConversationDao conversationDao;
+  late SnowIMMessageDao snowIMMessageDao;
+  late SnowIMGroupDao snowIMGroupDao;
 
   SnowIMConversationModel() {
     conversationDao = SnowIMDaoManager.getInstance().getDao<SnowIMConversationDao>();
@@ -40,25 +40,25 @@ class SnowIMConversationModel extends SnowIMModel {
     return _totalUnReadCountController;
   }
 
-  saveConversationList(List<ConversationInfo> conversationInfList) async {
+  Future<void> saveConversationList(List<ConversationInfo> conversationInfList) async {
     await conversationDao.saveConversationList(conversationInfList);
     _notifyConversationChange();
   }
 
-  saveConversation(ConversationInfo conversationInfo) async {
+  Future<void> saveConversation(ConversationInfo conversationInfo) async {
     await conversationDao.saveConversationList(<ConversationInfo>[conversationInfo]);
     _notifyConversationChange();
   }
 
-  Future<Conversation> getConversationByConversationId(String conversationId) async {
+  Future<Conversation?> getConversationByConversationId(String conversationId) async {
     return conversationDao.getConversationByConversationId(conversationId);
   }
 
-  Future<Conversation> getSingleConversationByTarget(String targetId) async {
+  Future<Conversation?> getSingleConversationByTarget(String targetId) async {
     return conversationDao.getSingleConversationByTarget(targetId);
   }
 
-  insertConversationByCreateGroup(GroupEntity groupEntity) async{
+  Future<void> insertConversationByCreateGroup(GroupEntity groupEntity) async {
     ConversationInfo conversationInfo = ConversationInfo();
     conversationInfo.type = ConversationType.GROUP;
     conversationInfo.groupId = groupEntity.groupId;
@@ -68,7 +68,7 @@ class SnowIMConversationModel extends SnowIMModel {
     _notifyConversationChange();
   }
 
-  insertOrUpdateConversationBySend(String conversationId, ConversationType conversationType, CustomMessage customMessage) {
+  void insertOrUpdateConversationBySend(String conversationId, ConversationType conversationType, CustomMessage customMessage) {
     MessageContent messageContent = MessageContent();
     messageContent.content = customMessage.content;
     messageContent.uid = customMessage.uid;
@@ -86,7 +86,7 @@ class SnowIMConversationModel extends SnowIMModel {
     insertOrUpdateConversationByUpDown(upDownMessage);
   }
 
-  insertOrUpdateConversationByUpDown(UpDownMessage upDownMessage) async {
+  Future<void> insertOrUpdateConversationByUpDown(UpDownMessage upDownMessage) async {
     ConversationInfo conversationInfo = ConversationInfo();
     conversationInfo.conversationId = upDownMessage.conversationId;
     conversationInfo.lastContent = upDownMessage.content;
@@ -100,7 +100,7 @@ class SnowIMConversationModel extends SnowIMModel {
     _notifyConversationChange();
   }
 
-  _notifyConversationChange() async {
+  Future<void> _notifyConversationChange() async {
     List<Conversation> result = await conversationDao.getConversationAllList();
     SLog.i("_notifyConversationChange :${result.length}");
     for (Conversation conversation in result) {
@@ -112,7 +112,7 @@ class SnowIMConversationModel extends SnowIMModel {
     _totalUnReadCountController.sink.add(totalUnReadCount);
   }
 
-  onUnReadCountChanged() async {
+  Future<void> onUnReadCountChanged() async {
     _notifyConversationChange();
   }
 }

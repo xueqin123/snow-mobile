@@ -35,41 +35,41 @@ import 'outbound/encoder/protobuf_varint_32_length_field_prepender.dart';
 import 'outbound/encoder/snow_message_encoder.dart';
 
 class SnowIMContext {
-  static SnowIMContext _instance;
-  String selfUid;
-  String token;
+  static SnowIMContext? _instance;
+  late String selfUid;
+  late String token;
 
   SnowIMContext._();
 
-  Socket _socket;
+  Socket? _socket;
 
-  InboundChain _inHead;
-  InboundChain _inTail;
-  OutboundEncoder _outHead;
-  OutboundEncoder _outTail;
+  InboundChain? _inHead;
+  InboundChain? _inTail;
+  OutboundEncoder? _outHead;
+  OutboundEncoder? _outTail;
 
   // ignore: close_sinks
   StreamController<CustomMessage> _customMessageStreamController = StreamController();
 
   ProtobufVarint32FrameDecoder protobufVarint32FrameDecoder = ProtobufVarint32FrameDecoder();
-  SnowMessageDecoder _snowMessageDecoder = new SnowMessageDecoder();
+  SnowMessageDecoder _snowMessageDecoder = SnowMessageDecoder();
   Map<Int64, SendBlock> _waitAckMap = LinkedHashMap();
 
   static SnowIMContext getInstance() {
     if (_instance == null) {
       _instance = SnowIMContext._();
-    }
-    _instance.addInBoundHandler(AuthHandler());
-    _instance.addInBoundHandler(HeardBeatHandler());
-    _instance.addInBoundHandler(ConversationHandler());
-    _instance.addInBoundHandler(HistoryMessageHandler());
-    _instance.addInBoundHandler(MessageAckHandler());
-    _instance.addInBoundHandler(MessageHandler());
-    _instance.addInBoundHandler(NotifyHandler());
+      _instance!.addInBoundHandler(AuthHandler());
+      _instance!.addInBoundHandler(HeardBeatHandler());
+      _instance!.addInBoundHandler(ConversationHandler());
+      _instance!.addInBoundHandler(HistoryMessageHandler());
+      _instance!.addInBoundHandler(MessageAckHandler());
+      _instance!.addInBoundHandler(MessageHandler());
+      _instance!.addInBoundHandler(NotifyHandler());
 
-    _instance.addOutBoundEncoder(SnowMessageEncoder());
-    _instance.addOutBoundEncoder(ProtobufVarint32LengthFieldPrepender());
-    return _instance;
+      _instance!.addOutBoundEncoder(SnowMessageEncoder());
+      _instance!.addOutBoundEncoder(ProtobufVarint32LengthFieldPrepender());
+    }
+    return _instance!;
   }
 
   StreamController<CustomMessage> getCustomMessageController() {
@@ -80,8 +80,8 @@ class SnowIMContext {
     return SnowIMModelManager.getInstance().getModel<SnowIMConversationModel>().getConversationController();
   }
 
-  connect(String token) async {
-    HostEntity hostInfo = await SnowIMHttpManager.getInstance().getService<SnowIMHostService>().getHost(token);
+  Future<void> connect(String token) async {
+    HostEntity? hostInfo = await SnowIMHttpManager.getInstance().getService<SnowIMHostService>().getHost(token);
     SLog.i("SnowIMContext token:{$token} connect host: {$hostInfo}");
     if (hostInfo != null) {
       await _connect(hostInfo.ip, hostInfo.port);
@@ -90,7 +90,7 @@ class SnowIMContext {
   }
 
   //connect 之前先init
-  init(String uid, String token) async {
+  Future<void> init(String uid, String token) async {
     this.selfUid = uid;
     SnowIMHttpManager.getInstance().init(token);
     await SnowIMDaoManager.getInstance().init(selfUid);
@@ -98,43 +98,41 @@ class SnowIMContext {
     SnowIMConnectManager.getInstance().init(this, token);
   }
 
-  _connect(String host, int port) async {
+  Future<void> _connect(String host, int port) async {
     _socket = await Socket.connect(host, port);
-    _socket.listen(
+    _socket!.listen(
       (event) {
         SLog.v("socket listen event:${event.length}");
         List<Uint8List> packages = protobufVarint32FrameDecoder.decode(event);
-        if (packages != null) {
-          packages.forEach((element) {
-            _onReceiveData(_snowMessageDecoder.decode(element));
-          });
-        }
+        packages.forEach((element) {
+          _onReceiveData(_snowMessageDecoder.decode(element));
+        });
       },
       onDone: () => SnowIMConnectManager.getInstance().onSocketDone(),
       onError: (e) => SnowIMConnectManager.getInstance().onSocketError(e),
     );
   }
 
-  disConnect() async {
-    await _socket.close();
+  Future<void> disConnect() async {
+    await _socket?.close();
     _socket = null;
   }
 
-  _onReceiveData(SnowMessage snowMessage) {
+  void _onReceiveData(SnowMessage snowMessage) {
     SLog.i("_onReceiveData snowMessage:${snowMessage.type.name}");
-    _inHead.handle(this, snowMessage);
+    _inHead!.handle(this, snowMessage);
   }
 
-  write(Uint8List data) {
-    _socket.add(data);
+  void write(Uint8List data) {
+    _socket?.add(data);
   }
 
-  sendSnowMessage(SnowMessage snowMessage) {
+  void sendSnowMessage(SnowMessage snowMessage) {
     SLog.i("sendSnowMessage: ${snowMessage.type.name}");
-    _outHead.encodeSend(this, snowMessage);
+    _outHead!.encodeSend(this, snowMessage);
   }
 
-  sendCustomMessage(CustomMessage customMessage, SendBlock sendBlock, Prepare prepare) async {
+  Future<void> sendCustomMessage(CustomMessage customMessage, SendBlock? sendBlock, Prepare? prepare) async {
     SLog.i("sendCustomMessage: ${customMessage.type}");
     Int64 cid = SnowIMUtils.generateCid();
     customMessage.cid = cid.toInt();
@@ -145,13 +143,13 @@ class SnowIMContext {
         ConversationType conversationType = customMessage.conversationType;
         SnowIMModelManager.getInstance().getModel<SnowIMConversationModel>().insertOrUpdateConversationBySend(conversationId, conversationType, sendingMessage);
       }
-      sendBlock(status, sendingMessage);
+      sendBlock!(status, sendingMessage);
     });
     SnowMessage snowMessage = await _buildSnowMessage(customMessage, prepare);
-    _outHead.encodeSend(this, snowMessage);
+    _outHead!.encodeSend(this, snowMessage);
   }
 
-  Future<SnowMessage> _buildSnowMessage(CustomMessage customMessage, Prepare prepare) async {
+  Future<SnowMessage> _buildSnowMessage(CustomMessage customMessage, Prepare? prepare) async {
     customMessage.id = customMessage.cid;
     customMessage.uid = selfUid;
     customMessage.status = SendStatus.SENDING;
@@ -186,32 +184,32 @@ class SnowIMContext {
     return snowMessage;
   }
 
-  onSendStatusChanged(SendStatus status, CustomMessage sendingMessage) {
-    _waitAckMap[Int64(sendingMessage.cid)](status, sendingMessage);
+  void onSendStatusChanged(SendStatus status, CustomMessage sendingMessage) {
+    _waitAckMap[Int64(sendingMessage.cid)]!(status, sendingMessage);
   }
 
-  addInBoundHandler(InboundHandler inboundHandler) {
+  void addInBoundHandler(InboundHandler inboundHandler) {
     InboundChain chain = InboundChain(inboundHandler);
     if (_inHead == null) {
       _inHead = chain;
       _inTail = chain;
     } else {
-      _inTail.next = chain;
+      _inTail!.next = chain;
       _inTail = chain;
     }
   }
 
-  addOutBoundEncoder(OutboundEncoder outboundEncoder) {
+  void addOutBoundEncoder(OutboundEncoder outboundEncoder) {
     if (_outHead == null) {
       _outHead = outboundEncoder;
       _outTail = outboundEncoder;
     } else {
-      _outTail.next = outboundEncoder;
+      _outTail!.next = outboundEncoder;
       _outTail = outboundEncoder;
     }
   }
 
-  _sendLogin(String token, String uid) {
+  void _sendLogin(String token, String uid) {
     SLog.i("_sendLogin");
     Login login = Login();
     login.token = token;
@@ -223,18 +221,18 @@ class SnowIMContext {
     sendSnowMessage(message);
   }
 
-  onLoginSuccess() async {
+  void onLoginSuccess() async {
     SnowDataFetchHelper.getInstance().init(this);
     SnowDataFetchHelper.getInstance().fetchConversationList();
   }
 
-  onLoginFailed(Code code, String msg) {}
+  void onLoginFailed(Code code, String msg) {}
 
-  addWaitAck(Int64 cid, SendBlock block) {
+  void addWaitAck(Int64 cid, SendBlock block) {
     _waitAckMap[cid] = block;
   }
 
-  onMessageAck(Int64 cid, Code code) {
+  void onMessageAck(Int64 cid, Code code) {
     _waitAckMap.remove(cid);
   }
 }

@@ -5,21 +5,18 @@ import 'package:snowclient/rest/service/upload_service.dart';
 import 'package:snowclient/rest/service/user_service.dart';
 
 class HttpManager {
-  static HttpManager _instance;
-  HttpHelper _httpHelper;
+  static HttpManager? _instance;
+  late HttpHelper _httpHelper;
 
   HttpManager._();
 
   Map<String, HttpService> serviceMap = Map();
 
   static HttpManager getInstance() {
-    if (_instance == null) {
-      _instance = HttpManager._();
-    }
-    return _instance;
+    return _instance ??= HttpManager._();
   }
 
-  Future init() async {
+  Future<void> init() async {
     _httpHelper = HttpHelper();
     await _httpHelper.init();
     UserService userService = UserService(_httpHelper);

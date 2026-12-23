@@ -10,13 +10,12 @@ import 'package:snowclient/data/model/base_model.dart';
 import 'package:snowclient/rest/http_manager.dart';
 import 'package:snowclient/rest/service/upload_service.dart';
 import 'package:snowclient/rest/service/user_service.dart';
-import 'package:snowclient/upload/media_compress_utils.dart';
 
 class ContactModel extends BaseModel {
-  UserDao _userDao;
-  UserService _userService;
-  UploadService _uploadService;
-  List<Notifier> _notifierList = List();
+  late UserDao _userDao;
+  late UserService _userService;
+  late UploadService _uploadService;
+  List<Notifier> _notifierList = <Notifier>[];
 
   ContactModel() {
     _userDao = DaoManager.getInstance().getDao<UserDao>();
@@ -46,26 +45,30 @@ class ContactModel extends BaseModel {
     return notifier.streamController;
   }
 
-  Future _updateAllUsersFromServer() async {
+  Future<void> _updateAllUsersFromServer() async {
     _postStreamData();
   }
 
-  Future syncUserData() async {
-    List<UserEntity> userList = await _userService.getAllUserList();
-    await _userDao.saveUserList(userList);
+  Future<void> syncUserData() async {
+    List<UserEntity>? userList = await _userService.getAllUserList();
+    if (userList != null) {
+      await _userDao.saveUserList(userList);
+    }
   }
 
-  Future _updateUserFromServer(String uid) async {
+  Future<void> _updateUserFromServer(String uid) async {
     print("_updateUserFromServer uid:$uid");
-    UserEntity userEntity = await _userService.getUserByUid(uid);
-    await _userDao.saveUser(userEntity);
+    UserEntity? userEntity = await _userService.getUserByUid(uid);
+    if (userEntity != null) {
+      await _userDao.saveUser(userEntity);
+    }
     _postStreamData();
   }
 
-  Future<String> upDataUserPortrait(String uid, String path) async {
-    String url = await _uploadService.upLoadImage(path);
+  Future<String?> upDataUserPortrait(String uid, String path) async {
+    String? url = await _uploadService.upLoadImage(path);
     ReqUserEntity reqUserEntity = ReqUserEntity();
-    reqUserEntity.portrait = url;
+    reqUserEntity.portrait = url ?? '';
     bool isSuccess = await _userService.updateUserByUid(uid, reqUserEntity);
     if (isSuccess) {
       _updateUserFromServer(uid);
@@ -74,7 +77,7 @@ class ContactModel extends BaseModel {
     return null;
   }
 
-  _postStreamData() {
+  void _postStreamData() {
     _notifierList.removeWhere((element) => element.streamController.isClosed);
     SLog.i("ContactModel _notifyChange() rest of controller size: ${_notifierList.length}");
     _notifierList.forEach((element) {
@@ -82,7 +85,7 @@ class ContactModel extends BaseModel {
     });
   }
 
-  Future<UserEntity> getUserById(String uid) async {
+  Future<UserEntity?> getUserById(String uid) async {
     UserDao userDao = DaoManager.getInstance().getDao<UserDao>();
     return userDao.getUserById(uid);
   }
@@ -90,10 +93,10 @@ class ContactModel extends BaseModel {
 
 class UserAllNotifier extends Notifier<List<UserEntity>> {
   @override
-  Future post() async {
+  Future<void> post() async {
     UserDao userDao = DaoManager.getInstance().getDao<UserDao>();
     List<UserEntity> userList = await userDao.getAllUserList();
-    if (userList != null && !streamController.isClosed) {
+    if (!streamController.isClosed) {
       streamController.sink.add(userList);
     }
   }
@@ -105,9 +108,9 @@ class UserNotifier extends Notifier<UserEntity> {
   UserNotifier(this.uid);
 
   @override
-  Future post() async {
+  Future<void> post() async {
     UserDao userDao = DaoManager.getInstance().getDao<UserDao>();
-    UserEntity userEntity = await userDao.getUserById(uid);
+    UserEntity? userEntity = await userDao.getUserById(uid);
     if (userEntity != null && !streamController.isClosed) {
       streamController.sink.add(userEntity);
     }

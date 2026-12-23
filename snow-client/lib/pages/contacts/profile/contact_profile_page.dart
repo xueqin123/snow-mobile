@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:imlib/imlib.dart';
 import 'package:imlib/proto/message.pb.dart';
@@ -15,7 +14,7 @@ class ContactProfilePage extends StatelessWidget {
 
   ContactProfilePage(this.uid);
 
-  ContactProfileViewModel viewModel;
+  late ContactProfileViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +22,9 @@ class ContactProfilePage extends StatelessWidget {
     SLog.i("uid = $uid");
     return MultiProvider(
       providers: [
-        StreamProvider.controller(
-          create: (_) => viewModel.getUserEntityStream(uid),
+        StreamProvider<UserEntity>.value(
+          value: viewModel.getUserEntityStream(uid).stream,
+          initialData: UserEntity(),
         ),
         ChangeNotifierProvider(create: (_) => viewModel),
       ],
@@ -41,18 +41,18 @@ class ContactProfileStatefulPage extends StatefulWidget {
 }
 
 class ContactProfileState extends State<ContactProfileStatefulPage> {
-  UserEntity userEntity;
-  ContactProfileViewModel viewModel;
+  late UserEntity userEntity;
+  late ContactProfileViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
     viewModel = Provider.of<ContactProfileViewModel>(context);
     userEntity = Provider.of<UserEntity>(context);
     SLog.i("ContactProfileStatefulPage build userEntity = $userEntity");
-    String name = userEntity == null ? "" : userEntity.name;
-    String phone = userEntity == null ? "" : userEntity.username;
-    String uid = userEntity == null ? "" : userEntity.uid;
-    String portraitUrl = userEntity == null ? "" : userEntity.portrait;
+    String name = userEntity.name;
+    String phone = userEntity.username;
+    String uid = userEntity.uid;
+    String portraitUrl = userEntity.portrait;
     return Scaffold(
       appBar: AppBar(
         title: Text(S.of(context).contactProfile),
@@ -60,20 +60,10 @@ class ContactProfileState extends State<ContactProfileStatefulPage> {
       body: Column(
         children: [
           _buildHeader(name, portraitUrl),
-          Divider(
-            thickness: 10,
-            height: 10,
-            color: Colors.grey,
-          ),
+          Divider(thickness: 10, height: 10, color: Colors.grey),
           _buildItem(phone),
-          Divider(
-            thickness: 10,
-            height: 10,
-            color: Colors.grey,
-          ),
-          Expanded(
-            child: _buildPanel(uid),
-          )
+          Divider(thickness: 10, height: 10, color: Colors.grey),
+          Expanded(child: _buildPanel(uid))
         ],
       ),
     );
@@ -90,7 +80,7 @@ class ContactProfileState extends State<ContactProfileStatefulPage> {
             height: 60,
             child: Align(
               alignment: Alignment.center,
-              child: PortraitWidget(portraitUrl,60),
+              child: PortraitWidget(portraitUrl, 60),
             ),
           ),
           Expanded(
@@ -98,10 +88,7 @@ class ContactProfileState extends State<ContactProfileStatefulPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name,
-                    style: TextStyle(fontSize: 40.0),
-                  ),
+                  Text(name, style: TextStyle(fontSize: 40.0)),
                   Text("地区: 中国")
                 ],
               ),
@@ -124,10 +111,7 @@ class ContactProfileState extends State<ContactProfileStatefulPage> {
             padding: const EdgeInsets.all(10),
             child: Icon(Icons.phone),
           ),
-          Text(
-            phone,
-            style: TextStyle(fontSize: 20, color: Colors.blue),
-          )
+          Text(phone, style: TextStyle(fontSize: 20, color: Colors.blue))
         ],
       ),
     );
@@ -149,9 +133,7 @@ class ContactProfileState extends State<ContactProfileStatefulPage> {
                 height: 50,
                 decoration: ShapeDecoration(
                     color: Colors.blue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25),
-                    )),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25))),
                 child: Align(
                   alignment: Alignment.center,
                   child: Text(
@@ -169,7 +151,7 @@ class ContactProfileState extends State<ContactProfileStatefulPage> {
   }
 
   void _onStartMessagePageClick(String uid) {
-    Map map = Map();
+    Map<String, Object> map = Map();
     map[MessagePage.TARGET_ID] = uid;
     map[MessagePage.CONVERSATION_TYPE] = ConversationType.SINGLE;
     Navigator.popAndPushNamed(context, ConstRouter.MESSAGE_PAGE, arguments: map);

@@ -13,36 +13,36 @@ class SnowIMHttpHelper {
 
   SnowIMHttpHelper(this._token);
 
-  Future<BaseResult<T>> post<T>(String path, Map<String, dynamic> params, Map<String, dynamic> bodyJson) async {
+  Future<BaseResult<T>?> post<T>(String path, Map<String, dynamic>? params, Map<String, dynamic>? bodyJson) async {
     return request<T>(path, params, bodyJson, Options(method: 'POST'));
   }
 
-  Future<BaseResult<T>> get<T>(String path, Map<String, dynamic> params, Map<String, dynamic> bodyJson) async {
+  Future<BaseResult<T>?> get<T>(String path, Map<String, dynamic>? params, Map<String, dynamic>? bodyJson) async {
     return request<T>(path, params, bodyJson, Options(method: 'GET'));
   }
 
-  Future<BaseResult<T>> put<T>(String path, Map<String, dynamic> params, Map<String, dynamic> bodyJson) async {
+  Future<BaseResult<T>?> put<T>(String path, Map<String, dynamic>? params, Map<String, dynamic>? bodyJson) async {
     return request<T>(path, params, bodyJson, Options(method: 'PUT'));
   }
 
-  Future<BaseResult<T>> del<T>(String path, Map<String, dynamic> params, Map<String, dynamic> bodyJson) async {
+  Future<BaseResult<T>?> del<T>(String path, Map<String, dynamic>? params, Map<String, dynamic>? bodyJson) async {
     return request<T>(path, params, bodyJson, Options(method: 'DELETE'));
   }
 
-  Future<BaseResult<T>> request<T>(String path, Map<String, dynamic> params, Map<String, dynamic> bodyJson, Options opt) async {
+  Future<BaseResult<T>?> request<T>(String path, Map<String, dynamic>? params, Map<String, dynamic>? bodyJson, Options opt) async {
     try {
-      opt.headers["Token"] = _token;
+      opt.headers = {'Token': _token};
       SLog.i("request url: ${_BASE_URL + path} token:$_token");
       Response response = await dio.request(_BASE_URL + path, data: bodyJson, queryParameters: params, options: opt);
-      if (response != null && response.statusCode == 200) {
+      if (response.statusCode == 200) {
         var resultJson = response.data;
         int code = resultJson["code"];
         String msg = resultJson["msg"];
         dynamic data = resultJson["data"];
         SLog.i("snowIM http request response: $response ");
-        if(data == null){
+        if (data == null) {
           return BaseResult(code, msg, null);
-        }else{
+        } else {
           T t = JsonConvert.fromJsonAsT<T>(data);
           return BaseResult(code, msg, t);
         }

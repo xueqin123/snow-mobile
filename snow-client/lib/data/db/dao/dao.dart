@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
-abstract class Dao{
+abstract class Dao {
   Database database;
   String currentUid;
-  Dao(this.database,this.currentUid);
+  Dao(this.database, this.currentUid);
 }

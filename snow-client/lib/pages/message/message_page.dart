@@ -1,5 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:imlib/imlib.dart';
 import 'package:imlib/message/custom_message.dart';
@@ -19,26 +17,26 @@ class MessagePage extends StatelessWidget {
   static const String TARGET_ID = "target_id";
   static const String CONVERSATION_TYPE = "conversation_type";
 
-  String targetId;
-  ConversationType conversationType;
-  MessageViewModel viewModel;
+  late String targetId;
+  late ConversationType conversationType;
+  late MessageViewModel viewModel;
 
   @override
   Widget build(BuildContext context) {
-    Map args = ModalRoute.of(context).settings.arguments;
-    targetId = args[TARGET_ID];
-    conversationType = args[CONVERSATION_TYPE];
+    final Map<dynamic, dynamic> args = ModalRoute.of(context)!.settings.arguments as Map<dynamic, dynamic>;
+    targetId = args[TARGET_ID] as String;
+    conversationType = args[CONVERSATION_TYPE] as ConversationType;
     viewModel = MessageViewModel(targetId, conversationType);
     SLog.i("MessagePage build targetId:$targetId conversationType:$conversationType");
 
     return MultiProvider(
       providers: [
-        StreamProvider.controller(
-          create: (_) => viewModel.getMessageController(targetId, conversationType),
+        StreamProvider<List<MessageWrapper>>.value(
+          value: viewModel.getMessageController(targetId, conversationType).stream,
           initialData: <MessageWrapper>[],
         ),
         ChangeNotifierProvider(create: (_) => viewModel),
-        FutureProvider(
+        FutureProvider<String>(
           create: (_) => viewModel.getChatName(),
           initialData: "",
         )
@@ -49,8 +47,8 @@ class MessagePage extends StatelessWidget {
 }
 
 class MessageStatefulWidget extends StatefulWidget {
-  String targetId;
-  ConversationType conversationType;
+  final String targetId;
+  final ConversationType conversationType;
 
   MessageStatefulWidget(this.targetId, this.conversationType);
 
@@ -61,10 +59,10 @@ class MessageStatefulWidget extends StatefulWidget {
 }
 
 class MessageState extends State<MessageStatefulWidget> {
-  List<MessageWrapper> data;
-  MessageViewModel viewModel;
-  String chatName;
-  MessageInputWidget inputWidget;
+  late List<MessageWrapper> data;
+  late MessageViewModel viewModel;
+  late String chatName;
+  late MessageInputWidget inputWidget;
 
   @override
   void initState() {
@@ -115,18 +113,8 @@ class MessageState extends State<MessageStatefulWidget> {
     MessageWrapper messageWrapper = data[index];
     CustomMessage customMessage = data[index].customMessage;
     MainAxisAlignment alignment;
-    EdgeInsets sendPadding = const EdgeInsets.only(
-      left: 60,
-      top: 5,
-      right: 14,
-      bottom: 5,
-    );
-    EdgeInsets receivePadding = const EdgeInsets.only(
-      left: 14,
-      top: 5,
-      right: 60,
-      bottom: 5,
-    );
+    EdgeInsets sendPadding = const EdgeInsets.only(left: 60, top: 5, right: 14, bottom: 5);
+    EdgeInsets receivePadding = const EdgeInsets.only(left: 14, top: 5, right: 60, bottom: 5);
     EdgeInsets rootPadding;
     if (customMessage.direction == Direction.SEND) {
       alignment = MainAxisAlignment.end;
@@ -150,9 +138,7 @@ class MessageState extends State<MessageStatefulWidget> {
             child: _buildPortrait(messageWrapper),
           ),
           ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 250,
-            ),
+            constraints: BoxConstraints(maxWidth: 250),
             child: _buildMessageContent(context, customMessage),
           ),
           Visibility(
@@ -164,9 +150,9 @@ class MessageState extends State<MessageStatefulWidget> {
     );
   }
 
-  _buildMessageContent(BuildContext context, CustomMessage customMessage) {
+  Widget _buildMessageContent(BuildContext context, CustomMessage customMessage) {
     SLog.i("_buildMessageContent customMessage.cid =  ${customMessage.cid}");
-    MessageWidgetProvider provider = MessageWidgetManager.getInstance().getMessageWidgetProvider(customMessage.type);
+    MessageWidgetProvider? provider = MessageWidgetManager.getInstance().getMessageWidgetProvider(customMessage.type);
     if (provider != null) {
       return provider(context, customMessage);
     } else {
@@ -177,16 +163,16 @@ class MessageState extends State<MessageStatefulWidget> {
     }
   }
 
-  _buildPortrait(MessageWrapper messageWrapper) {
+  Widget _buildPortrait(MessageWrapper messageWrapper) {
     return Container(
       height: 60,
       width: 60,
       padding: const EdgeInsets.only(left: 5.0, right: 5.0),
       child: Column(
         children: [
-          PortraitWidget(messageWrapper.userEntity.portrait, 40),
+          PortraitWidget(messageWrapper.userEntity?.portrait ?? '', 40),
           Text(
-            messageWrapper.userEntity.name,
+            messageWrapper.userEntity?.name ?? '',
             style: TextStyle(fontSize: 8),
           )
         ],
@@ -202,13 +188,9 @@ class MessageState extends State<MessageStatefulWidget> {
           color: Colors.red,
           child: Padding(
             padding: const EdgeInsets.all(5.0),
-            child: Text(
-              "!",
-              style: TextStyle(fontSize: 10),
-            ),
+            child: Text("!", style: TextStyle(fontSize: 10)),
           ),
         );
-        break;
       case SendStatus.SENDING:
       case SendStatus.PERSIST:
         return Material(
@@ -216,24 +198,17 @@ class MessageState extends State<MessageStatefulWidget> {
           color: Colors.blue,
           child: Padding(
             padding: const EdgeInsets.all(5.0),
-            child: Text(
-              ".",
-              style: TextStyle(fontSize: 10),
-            ),
+            child: Text(".", style: TextStyle(fontSize: 10)),
           ),
         );
-        break;
       case SendStatus.SUCCESS:
-        return Icon(Icons.check);
-        break;
       default:
         return Icon(Icons.check);
-        break;
     }
   }
 
-  _gotoChatDetailPage(String targetId, ConversationType conversationType) {
-    Map map = Map();
+  void _gotoChatDetailPage(String targetId, ConversationType conversationType) {
+    Map<String, Object> map = Map();
     map[MessagePage.TARGET_ID] = targetId;
     map[MessagePage.CONVERSATION_TYPE] = conversationType;
     Navigator.pushNamed(context, ConstRouter.CHAT_DETAIL_PAGE, arguments: map);
