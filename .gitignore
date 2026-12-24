@@ -1,2 +1,90 @@
-# IDE (IntelliJ) 项目级配置 —— 机器相关，不应提交
+# ============================================================
+#  雪信（snow-mobile）项目根目录 .gitignore
+#  snow-client / snow-imlib 各自的 .gitignore 仍然生效，这里补充
+#  跨子项目的通用忽略规则，并覆盖根目录下的内容。
+# ============================================================
+
+# ---------- 操作系统 ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+
+# ---------- IDE / 编辑器（机器相关，不应提交） ----------
 .idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+.history/
+
+# ---------- 环境变量与签名密钥 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+key.properties
+local.properties
+
+# ---------- 日志、缓存与临时文件 ----------
+*.log
+logs/
+*.tmp
+*.cache
+
+# ---------- Flutter / Dart ----------
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+.fvm/
+build/
+coverage/
+**/doc/api/
+**/generated_plugin_registrant.dart
+app.*.symbols
+app.*.map.json
+
+# ---------- Android / Gradle ----------
+**/android/.gradle/
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/gradle/wrapper/gradle-wrapper.jar
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/**/GeneratedPluginRegistrant.java
+
+# ---------- iOS / Xcode ----------
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/App.framework
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_assets/
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/.generated/
+**/ios/**/DerivedData/
+**/ios/**/xcuserdata/
+**/ios/**/*.mode1v3
+**/ios/**/*.mode2v3
+**/ios/**/*.moved-aside
+**/ios/**/*.pbxuser
+**/ios/**/*.perspectivev3
+**/ios/Runner/GeneratedPluginRegistrant.*
